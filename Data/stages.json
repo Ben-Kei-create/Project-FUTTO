@@ -1,0 +1,904 @@
+{
+    "stages": [
+        {
+            "id": 0,
+            "name": "絶対零度の村",
+            "temperature": 0,
+            "description": "全ての運動が停止する静寂の世界",
+            "phase": "absoluteZero",
+            "commentary": "完全なる静寂。時間さえも凍りついた",
+            "scientificFact": "絶対零度(-273.15°C)では、理論上すべての分子運動が停止します"
+        },
+        {
+            "id": 1,
+            "name": "量子の揺らぎ",
+            "temperature": 0.0001,
+            "description": "ゼロ点エネルギーだけが残る世界",
+            "phase": "absoluteZero",
+            "commentary": "動くな、と言われても量子は震える",
+            "scientificFact": "絶対零度でも量子力学的なゼロ点振動は残ります"
+        },
+        {
+            "id": 2,
+            "name": "超流動ヘリウム",
+            "temperature": 2.17,
+            "description": "粘性ゼロ、壁を這い上がる液体",
+            "phase": "absoluteZero",
+            "commentary": "重力を無視して容器から逃げ出す",
+            "scientificFact": "2.17K以下でヘリウムは超流動状態になります"
+        },
+        {
+            "id": 3,
+            "name": "宇宙背景放射",
+            "temperature": 2.7,
+            "description": "ビッグバンの残り香",
+            "phase": "absoluteZero",
+            "commentary": "138億年前の光が、今もあなたを温めている",
+            "scientificFact": "宇宙マイクロ波背景放射の温度は約2.7Kです"
+        },
+        {
+            "id": 4,
+            "name": "液体ヘリウム",
+            "temperature": 4.2,
+            "description": "最も冷たい液体",
+            "phase": "solid",
+            "commentary": "沸点が4.2K。地球上で最も冷たい液体",
+            "scientificFact": "ヘリウムの沸点は4.2Kで、常圧では固体になりません"
+        },
+        {
+            "id": 5,
+            "name": "超伝導の目覚め",
+            "temperature": 10,
+            "description": "電気抵抗がゼロになる境界",
+            "phase": "solid",
+            "commentary": "電子たちが手を繋いで、永遠に回り続ける",
+            "scientificFact": "多くの超伝導体は10K以下で超伝導状態になります"
+        },
+        {
+            "id": 6,
+            "name": "液体水素",
+            "temperature": 20,
+            "description": "宇宙で最も軽い液体",
+            "phase": "solid",
+            "commentary": "ロケット燃料として宇宙を目指す",
+            "scientificFact": "水素の沸点は20.3Kです"
+        },
+        {
+            "id": 7,
+            "name": "ネオンの凝縮",
+            "temperature": 27,
+            "description": "ネオンサインが液体になる温度",
+            "phase": "solid",
+            "commentary": "輝きを失い、静かに眠る",
+            "scientificFact": "ネオンの沸点は27.1Kです"
+        },
+        {
+            "id": 8,
+            "name": "液体窒素の朝",
+            "temperature": 77,
+            "description": "バナナで釘が打てる世界",
+            "phase": "solid",
+            "commentary": "凍てつく朝。分子たちはまだ布団から出られない",
+            "scientificFact": "液体窒素の沸点は77K(-196°C)です"
+        },
+        {
+            "id": 9,
+            "name": "酸素の海",
+            "temperature": 90,
+            "description": "呼吸する気体が液体に",
+            "phase": "solid",
+            "commentary": "青い液体。触れれば凍傷、飲めば即死",
+            "scientificFact": "酸素の沸点は90K(-183°C)で、液体は淡い青色です"
+        },
+        {
+            "id": 10,
+            "name": "南極の冬",
+            "temperature": 183,
+            "description": "地球上で記録された最低気温",
+            "phase": "solid",
+            "commentary": "ここでやめるな、まだ分子は寝ている",
+            "scientificFact": "南極で記録された最低気温は-89.2°C(183K)です"
+        },
+        {
+            "id": 11,
+            "name": "ドライアイスの領域",
+            "temperature": 195,
+            "description": "二酸化炭素が固体になる温度",
+            "phase": "solid",
+            "commentary": "触れれば凍傷。昇華して消える",
+            "scientificFact": "ドライアイス(固体CO₂)の昇華点は-78.5°C(195K)です"
+        },
+        {
+            "id": 12,
+            "name": "冷凍庫の底",
+            "temperature": 233,
+            "description": "家庭用冷凍庫の温度",
+            "phase": "solid",
+            "commentary": "アイスクリームが永遠を夢見る場所",
+            "scientificFact": "一般的な冷凍庫の温度は-40°C(233K)程度です"
+        },
+        {
+            "id": 13,
+            "name": "シベリアの記憶",
+            "temperature": 250,
+            "description": "極寒の大地",
+            "phase": "solid",
+            "commentary": "人間が住む場所ではない、と分子が囁く",
+            "scientificFact": "シベリアの冬は-50°C(223K)以下になることがあります"
+        },
+        {
+            "id": 14,
+            "name": "水銀の凝固",
+            "temperature": 234,
+            "description": "液体金属が固まる瞬間",
+            "phase": "solid",
+            "commentary": "銀色の液体が、カチンと音を立てて固まる",
+            "scientificFact": "水銀の融点は-38.8°C(234K)です"
+        },
+        {
+            "id": 15,
+            "name": "氷点下の境界",
+            "temperature": 263,
+            "description": "水が凍り始める一歩手前",
+            "phase": "solid",
+            "commentary": "0°Cまであと10度。春はまだ遠い",
+            "scientificFact": "水の凝固点は273.15K(0°C)です"
+        },
+        {
+            "id": 16,
+            "name": "融点の都",
+            "temperature": 273,
+            "description": "氷が水になる境界線",
+            "phase": "liquid",
+            "commentary": "融解。形あるものが崩れ去る儚さよ",
+            "scientificFact": "0°C(273K)で氷は水に変わります"
+        },
+        {
+            "id": 17,
+            "name": "冷蔵庫の中",
+            "temperature": 277,
+            "description": "食品が眠る場所",
+            "phase": "liquid",
+            "commentary": "4°C。細菌の活動が鈍る温度",
+            "scientificFact": "冷蔵庫の推奨温度は4°C(277K)です"
+        },
+        {
+            "id": 18,
+            "name": "深海の静寂",
+            "temperature": 280,
+            "description": "太陽の光が届かない世界",
+            "phase": "liquid",
+            "commentary": "水圧に耐え、暗闇に生きる",
+            "scientificFact": "深海の水温は約2-4°C(275-277K)です"
+        },
+        {
+            "id": 19,
+            "name": "春の訪れ",
+            "temperature": 283,
+            "description": "雪解けの季節",
+            "phase": "liquid",
+            "commentary": "10°C。生命が目覚める温度",
+            "scientificFact": "多くの植物は10°C以上で成長を始めます"
+        },
+        {
+            "id": 20,
+            "name": "快適な朝",
+            "temperature": 288,
+            "description": "人間が心地よいと感じる温度",
+            "phase": "liquid",
+            "commentary": "15°C。ちょうどいい、と分子が微笑む",
+            "scientificFact": "人間の快適温度は約15-25°Cです"
+        },
+        {
+            "id": 21,
+            "name": "室温の標準",
+            "temperature": 293,
+            "description": "実験室の基準温度",
+            "phase": "liquid",
+            "commentary": "20°C。科学者たちの約束事",
+            "scientificFact": "標準室温は20°C(293K)と定義されます"
+        },
+        {
+            "id": 22,
+            "name": "常温の中心",
+            "temperature": 298,
+            "description": "化学反応の基準点",
+            "phase": "liquid",
+            "commentary": "25°C。ここから全てが始まる",
+            "scientificFact": "標準状態(STP)は25°C(298K)、1気圧です"
+        },
+        {
+            "id": 23,
+            "name": "人体の温もり",
+            "temperature": 310,
+            "description": "生命の温度",
+            "phase": "liquid",
+            "commentary": "37°C。あなたの体温がここにある",
+            "scientificFact": "人間の平均体温は約37°C(310K)です"
+        },
+        {
+            "id": 24,
+            "name": "夏日の始まり",
+            "temperature": 298,
+            "description": "暑さを感じ始める境界",
+            "phase": "liquid",
+            "commentary": "25°C。Tシャツ一枚の季節",
+            "scientificFact": "気象庁は25°C以上を夏日と定義します"
+        },
+        {
+            "id": 25,
+            "name": "真夏日",
+            "temperature": 303,
+            "description": "本格的な暑さ",
+            "phase": "liquid",
+            "commentary": "30°C。汗が流れ始める",
+            "scientificFact": "30°C以上を真夏日と呼びます"
+        },
+        {
+            "id": 26,
+            "name": "猛暑日",
+            "temperature": 308,
+            "description": "危険な暑さ",
+            "phase": "liquid",
+            "commentary": "35°C。熱中症に注意",
+            "scientificFact": "35°C以上を猛暑日と呼びます"
+        },
+        {
+            "id": 27,
+            "name": "体温を超えて",
+            "temperature": 313,
+            "description": "外気温が体温を上回る",
+            "phase": "liquid",
+            "commentary": "40°C。もはや風も熱い",
+            "scientificFact": "体温以上の外気温では、発汗による冷却が困難になります"
+        },
+        {
+            "id": 28,
+            "name": "砂漠の昼",
+            "temperature": 323,
+            "description": "灼熱の大地",
+            "phase": "liquid",
+            "commentary": "50°C。地面で目玉焼きが焼ける",
+            "scientificFact": "サハラ砂漠の最高気温は58°C(331K)です"
+        },
+        {
+            "id": 29,
+            "name": "タンパク質の変性",
+            "temperature": 333,
+            "description": "生命が壊れ始める温度",
+            "phase": "liquid",
+            "commentary": "60°C。卵が固まり始める",
+            "scientificFact": "多くのタンパク質は60°C以上で変性します"
+        },
+        {
+            "id": 30,
+            "name": "熱湯の入り口",
+            "temperature": 343,
+            "description": "お風呂の限界温度",
+            "phase": "liquid",
+            "commentary": "70°C。もう入れない",
+            "scientificFact": "70°C以上の水に触れると火傷します"
+        },
+        {
+            "id": 31,
+            "name": "殺菌の温度",
+            "temperature": 353,
+            "description": "細菌が死滅する境界",
+            "phase": "liquid",
+            "commentary": "80°C。生命の終わりと安全の始まり",
+            "scientificFact": "80°C以上で多くの細菌が死滅します"
+        },
+        {
+            "id": 32,
+            "name": "沸騰前夜",
+            "temperature": 363,
+            "description": "水が騒ぎ始める",
+            "phase": "liquid",
+            "commentary": "90°C。もうすぐ、もうすぐ",
+            "scientificFact": "90°C付近で水中に気泡が発生し始めます"
+        },
+        {
+            "id": 33,
+            "name": "沸点の峠",
+            "temperature": 373,
+            "description": "液体が気体に変わる瞬間",
+            "phase": "gas",
+            "commentary": "100°C。水蒸気爆発の予感がする",
+            "scientificFact": "1気圧下で水は100°C(373K)で沸騰します"
+        },
+        {
+            "id": 34,
+            "name": "蒸気の世界",
+            "temperature": 383,
+            "description": "見えない水の姿",
+            "phase": "gas",
+            "commentary": "110°C。触れれば大火傷",
+            "scientificFact": "水蒸気は100°C以上でも存在し、非常に危険です"
+        },
+        {
+            "id": 35,
+            "name": "圧力鍋の中",
+            "temperature": 393,
+            "description": "高圧下の沸騰",
+            "phase": "gas",
+            "commentary": "120°C。時短調理の秘密",
+            "scientificFact": "圧力鍋内部は約120°C(393K)に達します"
+        },
+        {
+            "id": 36,
+            "name": "オートクレーブ",
+            "temperature": 408,
+            "description": "完全滅菌の温度",
+            "phase": "gas",
+            "commentary": "135°C。全ての生命を消し去る",
+            "scientificFact": "医療器具の滅菌は135°C、2気圧で行います"
+        },
+        {
+            "id": 37,
+            "name": "天ぷら油",
+            "temperature": 453,
+            "description": "揚げ物の温度",
+            "phase": "gas",
+            "commentary": "180°C。カラッと揚がる境界線",
+            "scientificFact": "天ぷらの適温は170-180°C(443-453K)です"
+        },
+        {
+            "id": 38,
+            "name": "紙の発火点",
+            "temperature": 506,
+            "description": "華氏451度の世界",
+            "phase": "gas",
+            "commentary": "233°C。本が燃え始める",
+            "scientificFact": "紙の発火点は約233°C(506K)です"
+        },
+        {
+            "id": 39,
+            "name": "鉛の融点",
+            "temperature": 600,
+            "description": "金属が溶け始める",
+            "phase": "gas",
+            "commentary": "327°C。固体の常識が崩れる",
+            "scientificFact": "鉛の融点は327°C(600K)です"
+        },
+        {
+            "id": 40,
+            "name": "マグマの入り口",
+            "temperature": 973,
+            "description": "地球の内部",
+            "phase": "gas",
+            "commentary": "700°C。岩石が液体になる",
+            "scientificFact": "マグマの温度は700-1300°Cです"
+        },
+        {
+            "id": 41,
+            "name": "赤熱の境界",
+            "temperature": 800,
+            "description": "物体が赤く光り始める",
+            "phase": "gas",
+            "commentary": "527°C。暗闇で赤く輝く",
+            "scientificFact": "約527°C以上で物体は赤熱光を放ちます"
+        },
+        {
+            "id": 42,
+            "name": "銀の融点",
+            "temperature": 1235,
+            "description": "貴金属が溶ける",
+            "phase": "gas",
+            "commentary": "962°C。美しさが液体になる",
+            "scientificFact": "銀の融点は962°C(1235K)です"
+        },
+        {
+            "id": 43,
+            "name": "金の融点",
+            "temperature": 1337,
+            "description": "最も美しい液体",
+            "phase": "gas",
+            "commentary": "1064°C。黄金が流れる",
+            "scientificFact": "金の融点は1064°C(1337K)です"
+        },
+        {
+            "id": 44,
+            "name": "溶鉱炉",
+            "temperature": 1473,
+            "description": "鉄を溶かす炎",
+            "phase": "gas",
+            "commentary": "1200°C。文明の基盤",
+            "scientificFact": "製鉄には約1200°C以上が必要です"
+        },
+        {
+            "id": 45,
+            "name": "鉄の融点",
+            "temperature": 1811,
+            "description": "最も重要な金属が溶ける",
+            "phase": "gas",
+            "commentary": "1538°C。産業革命の温度",
+            "scientificFact": "鉄の融点は1538°C(1811K)です"
+        },
+        {
+            "id": 46,
+            "name": "白熱の光",
+            "temperature": 2000,
+            "description": "物体が白く輝く",
+            "phase": "gas",
+            "commentary": "1727°C。眩しくて直視できない",
+            "scientificFact": "約1727°C以上で白熱光を放ちます"
+        },
+        {
+            "id": 47,
+            "name": "タングステンの輝き",
+            "temperature": 2500,
+            "description": "電球のフィラメント",
+            "phase": "gas",
+            "commentary": "2227°C。光を生み出す温度",
+            "scientificFact": "白熱電球のフィラメントは約2500-3000Kです"
+        },
+        {
+            "id": 48,
+            "name": "タングステンの融点",
+            "temperature": 3695,
+            "description": "最も融点の高い金属",
+            "phase": "gas",
+            "commentary": "3422°C。地球上で最も熱に強い",
+            "scientificFact": "タングステンの融点は3422°C(3695K)です"
+        },
+        {
+            "id": 49,
+            "name": "カーボンアーク",
+            "temperature": 4000,
+            "description": "電気が生む極限の光",
+            "phase": "gas",
+            "commentary": "3727°C。人工太陽",
+            "scientificFact": "カーボンアーク灯は約4000Kに達します"
+        },
+        {
+            "id": 50,
+            "name": "太陽表面",
+            "temperature": 5778,
+            "description": "恒星の温度",
+            "phase": "plasma",
+            "commentary": "5505°C。生命を育む炎",
+            "scientificFact": "太陽の表面温度は約5778Kです"
+        },
+        {
+            "id": 51,
+            "name": "雷の一瞬",
+            "temperature": 30000,
+            "description": "大気中の放電",
+            "phase": "plasma",
+            "commentary": "29727°C。一瞬で空気がプラズマ化",
+            "scientificFact": "雷の温度は約30000Kに達します"
+        },
+        {
+            "id": 52,
+            "name": "核融合の入り口",
+            "temperature": 100000,
+            "description": "水素が融合し始める",
+            "phase": "plasma",
+            "commentary": "99727°C。星が生まれる温度",
+            "scientificFact": "核融合には約1000万K以上が必要ですが、100000Kで反応が始まります"
+        },
+        {
+            "id": 53,
+            "name": "太陽コロナ",
+            "temperature": 1000000,
+            "description": "太陽の外層大気",
+            "phase": "plasma",
+            "commentary": "999727°C。なぜか表面より熱い",
+            "scientificFact": "太陽コロナの温度は100万K以上です"
+        },
+        {
+            "id": 54,
+            "name": "核融合炉",
+            "temperature": 10000000,
+            "description": "人工太陽の心臓",
+            "phase": "plasma",
+            "commentary": "9999727°C。人類の夢",
+            "scientificFact": "核融合炉は約1000万K以上が必要です"
+        },
+        {
+            "id": 55,
+            "name": "太陽中心",
+            "temperature": 15000000,
+            "description": "恒星の核",
+            "phase": "plasma",
+            "commentary": "14999727°C。光が生まれる場所",
+            "scientificFact": "太陽の中心温度は約1500万Kです"
+        },
+        {
+            "id": 56,
+            "name": "超新星爆発",
+            "temperature": 100000000,
+            "description": "星の最期",
+            "phase": "plasma",
+            "commentary": "99999727°C。重元素が生まれる瞬間",
+            "scientificFact": "超新星爆発の温度は約1億K以上です"
+        },
+        {
+            "id": 57,
+            "name": "ビッグバン1秒後",
+            "temperature": 10000000000,
+            "description": "宇宙の始まり",
+            "phase": "plasma",
+            "commentary": "9999999727°C。全てがここから始まった",
+            "scientificFact": "ビッグバン1秒後の温度は約100億Kです"
+        },
+        {
+            "id": 58,
+            "name": "クォーク・グルーオンプラズマ",
+            "temperature": 1000000000000,
+            "description": "物質の最も原始的な状態",
+            "phase": "plasma",
+            "commentary": "999999999727°C。陽子も中性子も存在しない",
+            "scientificFact": "約2兆K以上でクォーク・グルーオンプラズマが形成されます"
+        },
+        {
+            "id": 59,
+            "name": "プランク温度",
+            "temperature": 1.41679e+32,
+            "description": "物理法則の限界",
+            "phase": "plasma",
+            "commentary": "1.4×10³²K。これ以上は神の領域",
+            "scientificFact": "プランク温度は理論上の最高温度です"
+        },
+        {
+            "id": 60,
+            "name": "極低温の実験室",
+            "temperature": 50,
+            "description": "液体ヘリウムの世界",
+            "phase": "solid",
+            "commentary": "分子が眠りにつく実験室",
+            "scientificFact": "極低温物理学では50K以下の世界を研究します"
+        },
+        {
+            "id": 61,
+            "name": "窒素の固体化",
+            "temperature": 63,
+            "description": "空気の主成分が固まる",
+            "phase": "solid",
+            "commentary": "窒素が雪のように降り積もる",
+            "scientificFact": "窒素の融点は63K(-210°C)です"
+        },
+        {
+            "id": 62,
+            "name": "一酸化炭素の凝固",
+            "temperature": 68,
+            "description": "有毒ガスが固体に",
+            "phase": "solid",
+            "commentary": "危険な気体が無害な氷に",
+            "scientificFact": "一酸化炭素の融点は68K(-205°C)です"
+        },
+        {
+            "id": 63,
+            "name": "メタンの液化",
+            "temperature": 111,
+            "description": "天然ガスが液体に",
+            "phase": "solid",
+            "commentary": "燃料が冷たい液体になる",
+            "scientificFact": "メタンの沸点は111K(-162°C)です"
+        },
+        {
+            "id": 64,
+            "name": "アルゴンの凝縮",
+            "temperature": 87,
+            "description": "不活性ガスの液化",
+            "phase": "solid",
+            "commentary": "何とも反応しない気体が眠る",
+            "scientificFact": "アルゴンの沸点は87K(-186°C)です"
+        },
+        {
+            "id": 65,
+            "name": "エタノールの凝固",
+            "temperature": 159,
+            "description": "アルコールが固まる",
+            "phase": "solid",
+            "commentary": "お酒が氷になる温度",
+            "scientificFact": "エタノールの融点は159K(-114°C)です"
+        },
+        {
+            "id": 66,
+            "name": "水星の夜",
+            "temperature": 100,
+            "description": "太陽系で最も温度差が激しい惑星",
+            "phase": "solid",
+            "commentary": "昼は427°C、夜は-173°C",
+            "scientificFact": "水星の夜側は約100Kまで下がります"
+        },
+        {
+            "id": 67,
+            "name": "火星の極地",
+            "temperature": 140,
+            "description": "赤い惑星の冬",
+            "phase": "solid",
+            "commentary": "二酸化炭素の雪が降る",
+            "scientificFact": "火星の極地は約140K(-133°C)です"
+        },
+        {
+            "id": 68,
+            "name": "木星の雲",
+            "temperature": 165,
+            "description": "巨大ガス惑星の大気",
+            "phase": "solid",
+            "commentary": "アンモニアの氷が浮かぶ",
+            "scientificFact": "木星の雲頂温度は約165K(-108°C)です"
+        },
+        {
+            "id": 69,
+            "name": "土星の衛星タイタン",
+            "temperature": 94,
+            "description": "メタンの雨が降る世界",
+            "phase": "solid",
+            "commentary": "液体メタンの湖がある",
+            "scientificFact": "タイタンの表面温度は約94K(-179°C)です"
+        },
+        {
+            "id": 70,
+            "name": "天王星の大気",
+            "temperature": 76,
+            "description": "最も冷たい惑星",
+            "phase": "solid",
+            "commentary": "太陽系で最も寒い惑星大気",
+            "scientificFact": "天王星の大気温度は約76K(-197°C)です"
+        },
+        {
+            "id": 71,
+            "name": "海王星の嵐",
+            "temperature": 72,
+            "description": "青い氷の巨人",
+            "phase": "solid",
+            "commentary": "メタンの氷が青く輝く",
+            "scientificFact": "海王星の温度は約72K(-201°C)です"
+        },
+        {
+            "id": 72,
+            "name": "冥王星の地表",
+            "temperature": 44,
+            "description": "太陽系の果て",
+            "phase": "solid",
+            "commentary": "窒素の氷に覆われた世界",
+            "scientificFact": "冥王星の表面温度は約44K(-229°C)です"
+        },
+        {
+            "id": 73,
+            "name": "彗星の核",
+            "temperature": 30,
+            "description": "汚れた雪玉",
+            "phase": "solid",
+            "commentary": "太陽系の化石",
+            "scientificFact": "彗星の核は約30K(-243°C)です"
+        },
+        {
+            "id": 74,
+            "name": "星間空間",
+            "temperature": 3,
+            "description": "星と星の間",
+            "phase": "absoluteZero",
+            "commentary": "ほぼ真空、ほぼ絶対零度",
+            "scientificFact": "星間空間の温度は約3K(-270°C)です"
+        },
+        {
+            "id": 75,
+            "name": "ボース=アインシュタイン凝縮",
+            "temperature": 0.000001,
+            "description": "量子力学の極限状態",
+            "phase": "absoluteZero",
+            "commentary": "全ての原子が一つの量子状態に",
+            "scientificFact": "BECは約1マイクロK以下で形成されます"
+        },
+        {
+            "id": 76,
+            "name": "人類が達成した最低温度",
+            "temperature": 0.0000000001,
+            "description": "実験室の記録",
+            "phase": "absoluteZero",
+            "commentary": "0.1ナノK。絶対零度まであと一歩",
+            "scientificFact": "2003年にMITで0.45nKを達成しました"
+        },
+        {
+            "id": 77,
+            "name": "ぬるま湯",
+            "temperature": 313,
+            "description": "お風呂の適温",
+            "phase": "liquid",
+            "commentary": "40°C。ちょうどいい",
+            "scientificFact": "入浴の適温は38-42°C(311-315K)です"
+        },
+        {
+            "id": 78,
+            "name": "発酵の温度",
+            "temperature": 303,
+            "description": "酵母が活動する温度",
+            "phase": "liquid",
+            "commentary": "30°C。パンが膨らむ",
+            "scientificFact": "酵母の最適温度は約30°C(303K)です"
+        },
+        {
+            "id": 79,
+            "name": "チョコレートの融点",
+            "temperature": 307,
+            "description": "口の中で溶ける温度",
+            "phase": "liquid",
+            "commentary": "34°C。口どけの秘密",
+            "scientificFact": "チョコレートの融点は約34°C(307K)です"
+        },
+        {
+            "id": 80,
+            "name": "バターの融点",
+            "temperature": 305,
+            "description": "固体から液体へ",
+            "phase": "liquid",
+            "commentary": "32°C。トーストに溶ける",
+            "scientificFact": "バターの融点は約32-35°C(305-308K)です"
+        },
+        {
+            "id": 81,
+            "name": "DNAの変性",
+            "temperature": 368,
+            "description": "遺伝情報が壊れる",
+            "phase": "gas",
+            "commentary": "95°C。二重らせんがほどける",
+            "scientificFact": "DNAは95°C(368K)で変性します"
+        },
+        {
+            "id": 82,
+            "name": "PCRの温度",
+            "temperature": 345,
+            "description": "遺伝子増幅の技術",
+            "phase": "liquid",
+            "commentary": "72°C。生命科学の基礎技術",
+            "scientificFact": "PCRのアニーリング温度は約72°C(345K)です"
+        },
+        {
+            "id": 83,
+            "name": "パスツール殺菌",
+            "temperature": 336,
+            "description": "牛乳の殺菌温度",
+            "phase": "liquid",
+            "commentary": "63°C、30分。安全な牛乳",
+            "scientificFact": "低温殺菌は63°C(336K)で30分です"
+        },
+        {
+            "id": 84,
+            "name": "超高温殺菌",
+            "temperature": 408,
+            "description": "瞬間殺菌",
+            "phase": "gas",
+            "commentary": "135°C、2秒。ロングライフ牛乳",
+            "scientificFact": "UHT殺菌は135°C(408K)で2秒です"
+        },
+        {
+            "id": 85,
+            "name": "キャラメル化",
+            "temperature": 433,
+            "description": "砂糖が茶色く変わる",
+            "phase": "gas",
+            "commentary": "160°C。甘い香りの化学反応",
+            "scientificFact": "砂糖のキャラメル化は約160°C(433K)で起こります"
+        },
+        {
+            "id": 86,
+            "name": "メイラード反応",
+            "temperature": 413,
+            "description": "焼き色と香りの秘密",
+            "phase": "gas",
+            "commentary": "140°C。美味しさの化学",
+            "scientificFact": "メイラード反応は約140°C(413K)以上で活発化します"
+        },
+        {
+            "id": 87,
+            "name": "ガラスの軟化点",
+            "temperature": 873,
+            "description": "ガラスが柔らかくなる",
+            "phase": "gas",
+            "commentary": "600°C。形を変え始める",
+            "scientificFact": "ガラスの軟化点は約600°C(873K)です"
+        },
+        {
+            "id": 88,
+            "name": "陶器の焼成",
+            "temperature": 1473,
+            "description": "土が石になる",
+            "phase": "gas",
+            "commentary": "1200°C。芸術と化学の融合",
+            "scientificFact": "陶器は約1200-1400°C(1473-1673K)で焼成します"
+        },
+        {
+            "id": 89,
+            "name": "溶岩の温度",
+            "temperature": 1473,
+            "description": "火山の血液",
+            "phase": "gas",
+            "commentary": "1200°C。地球の内部が溢れ出す",
+            "scientificFact": "溶岩の温度は約700-1200°C(973-1473K)です"
+        },
+        {
+            "id": 90,
+            "name": "ダイヤモンドの燃焼",
+            "temperature": 1073,
+            "description": "最も硬い物質が燃える",
+            "phase": "gas",
+            "commentary": "800°C。永遠の輝きが消える",
+            "scientificFact": "ダイヤモンドは約800°C(1073K)で燃焼します"
+        },
+        {
+            "id": 91,
+            "name": "アルミニウムの融点",
+            "temperature": 933,
+            "description": "軽金属が溶ける",
+            "phase": "gas",
+            "commentary": "660°C。現代文明の金属",
+            "scientificFact": "アルミニウムの融点は660°C(933K)です"
+        },
+        {
+            "id": 92,
+            "name": "銅の融点",
+            "temperature": 1358,
+            "description": "電気を運ぶ金属が溶ける",
+            "phase": "gas",
+            "commentary": "1085°C。文明の血管",
+            "scientificFact": "銅の融点は1085°C(1358K)です"
+        },
+        {
+            "id": 93,
+            "name": "青色巨星の表面",
+            "temperature": 30000,
+            "description": "若く熱い星",
+            "phase": "plasma",
+            "commentary": "29727°C。青白く輝く",
+            "scientificFact": "青色巨星の表面温度は約30000Kです"
+        },
+        {
+            "id": 94,
+            "name": "白色矮星",
+            "temperature": 100000,
+            "description": "星の死骸",
+            "phase": "plasma",
+            "commentary": "99727°C。小さく熱い墓標",
+            "scientificFact": "白色矮星の表面温度は約100000Kです"
+        },
+        {
+            "id": 95,
+            "name": "中性子星の表面",
+            "temperature": 1000000,
+            "description": "超高密度天体",
+            "phase": "plasma",
+            "commentary": "999727°C。角砂糖一個が10億トン",
+            "scientificFact": "中性子星の表面温度は約100万Kです"
+        },
+        {
+            "id": 96,
+            "name": "ブラックホール降着円盤",
+            "temperature": 10000000,
+            "description": "光さえ逃げられない",
+            "phase": "plasma",
+            "commentary": "9999727°C。事象の地平線の手前",
+            "scientificFact": "ブラックホール降着円盤は約1000万K以上です"
+        },
+        {
+            "id": 97,
+            "name": "ガンマ線バースト",
+            "temperature": 1000000000,
+            "description": "宇宙最大の爆発",
+            "phase": "plasma",
+            "commentary": "999999727°C。一瞬で銀河を照らす",
+            "scientificFact": "ガンマ線バーストは約10億K以上です"
+        },
+        {
+            "id": 98,
+            "name": "ビッグバン1マイクロ秒後",
+            "temperature": 1000000000000,
+            "description": "宇宙の黎明",
+            "phase": "plasma",
+            "commentary": "999999999727°C。時間の始まり",
+            "scientificFact": "ビッグバン1マイクロ秒後は約1兆Kです"
+        },
+        {
+            "id": 99,
+            "name": "理論上の最高温度",
+            "temperature": 1.41679e+32,
+            "description": "物理学の終わり",
+            "phase": "plasma",
+            "commentary": "これ以上は存在しない。神の領域",
+            "scientificFact": "プランク温度(1.4×10³²K)が理論上の最高温度です"
+        }
+    ]
+}
