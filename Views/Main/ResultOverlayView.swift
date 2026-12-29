@@ -18,7 +18,7 @@ struct ResultOverlayView: View {
                 Spacer()
                 
                 // 到達温度
-                Text(String(format: "%.1f K", appState.lastReachedTemp))
+                Text(appState.lastReachedTemp < 1e6 ? String(format: "%.1f K", appState.lastReachedTemp) : String(format: "%.3e K", appState.lastReachedTemp))
                     .font(.system(size: 60, weight: .thin, design: .serif))
                     .foregroundStyle(.white)
                 
@@ -35,6 +35,11 @@ struct ResultOverlayView: View {
                     .padding(.horizontal, 40)
                     .lineSpacing(8)
                 
+                Text("温度にちなんだ比喩表現です。実際の相・現象は物質や圧力等にも依存します。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
                 Spacer()
                 
                 // マップへ戻るボタン
@@ -61,8 +66,7 @@ struct ResultOverlayView: View {
                 textOffset = 0
             }
             
-            // 結果を保存
-            PersistenceManager.shared.saveResult(temp: appState.lastReachedTemp)
+            // 保存はAppStateの実験終了時に一度だけ行う
         }
     }
 }

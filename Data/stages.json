@@ -4,10 +4,10 @@
             "id": 0,
             "name": "絶対零度の村",
             "temperature": 0,
-            "description": "全ての運動が停止する静寂の世界",
+            "description": "古典模型で熱運動が止まる演出",
             "phase": "absoluteZero",
             "commentary": "完全なる静寂。時間さえも凍りついた",
-            "scientificFact": "絶対零度(-273.15°C)では、理論上すべての分子運動が停止します"
+            "scientificFact": "絶対零度（0 K、-273.15 °C）でも量子的なゼロ点運動は残り得ます。"
         },
         {
             "id": 1,
@@ -24,8 +24,8 @@
             "temperature": 2.17,
             "description": "粘性ゼロ、壁を這い上がる液体",
             "phase": "absoluteZero",
-            "commentary": "重力を無視して容器から逃げ出す",
-            "scientificFact": "2.17K以下でヘリウムは超流動状態になります"
+            "commentary": "超流動では薄い膜が容器を這うことがある。重力がなくなるわけではない。",
+            "scientificFact": "常圧付近のヘリウム4では約2.17 K以下で超流動が現れます。"
         },
         {
             "id": 3,
@@ -147,11 +147,11 @@
         {
             "id": 16,
             "name": "融点の都",
-            "temperature": 273,
+            "temperature": 273.15,
             "description": "氷が水になる境界線",
             "phase": "liquid",
             "commentary": "融解。形あるものが崩れ去る儚さよ",
-            "scientificFact": "0°C(273K)で氷は水に変わります"
+            "scientificFact": "標準気圧付近では氷の融点は約0 °C（273.15 K）です。"
         },
         {
             "id": 17,
@@ -205,7 +205,7 @@
             "description": "化学反応の基準点",
             "phase": "liquid",
             "commentary": "25°C。ここから全てが始まる",
-            "scientificFact": "標準状態(STP)は25°C(298K)、1気圧です"
+            "scientificFact": "25 °C（298.15 K）は化学でよく使う参考温度。STPの定義とは区別します。"
         },
         {
             "id": 23,
@@ -300,11 +300,11 @@
         {
             "id": 33,
             "name": "沸点の峠",
-            "temperature": 373,
+            "temperature": 373.15,
             "description": "液体が気体に変わる瞬間",
             "phase": "gas",
             "commentary": "100°C。水蒸気爆発の予感がする",
-            "scientificFact": "1気圧下で水は100°C(373K)で沸騰します"
+            "scientificFact": "標準気圧付近の水の沸点は約100 °C（373.15 K）です。"
         },
         {
             "id": 34,
@@ -328,10 +328,10 @@
             "id": 36,
             "name": "オートクレーブ",
             "temperature": 408,
-            "description": "完全滅菌の温度",
+            "description": "高圧蒸気を用いた滅菌の例",
             "phase": "gas",
-            "commentary": "135°C。全ての生命を消し去る",
-            "scientificFact": "医療器具の滅菌は135°C、2気圧で行います"
+            "commentary": "温度だけで滅菌の条件は決まりません",
+            "scientificFact": "蒸気滅菌には温度、圧力、時間、対象物に応じた管理が必要です。"
         },
         {
             "id": 37,
@@ -678,7 +678,7 @@
         {
             "id": 75,
             "name": "ボース=アインシュタイン凝縮",
-            "temperature": 0.000001,
+            "temperature": 1e-06,
             "description": "量子力学の極限状態",
             "phase": "absoluteZero",
             "commentary": "全ての原子が一つの量子状態に",
@@ -687,7 +687,7 @@
         {
             "id": 76,
             "name": "人類が達成した最低温度",
-            "temperature": 0.0000000001,
+            "temperature": 1e-10,
             "description": "実験室の記録",
             "phase": "absoluteZero",
             "commentary": "0.1ナノK。絶対零度まであと一歩",

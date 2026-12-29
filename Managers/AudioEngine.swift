@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import Observation
 
 /// 音声エンジン - 衝突音、沸騰音、環境音を管理
@@ -47,6 +48,9 @@ final class AudioEngine {
     // MARK: - Initialization
     
     private init() {
+        if let stored = UserDefaults.standard.object(forKey: "soundEnabled") as? Bool {
+            isEnabled = stored
+        }
         setupAudioSession()
         prepareCollisionPlayers()
     }
@@ -169,7 +173,7 @@ final class AudioEngine {
     }
     
     /// すべての音を停止
-    private func stopAllSounds() {
+    func stopAllSounds() {
         ambientPlayer?.stop()
         boilingPlayer?.stop()
         collisionPlayers.forEach { $0.stop() }

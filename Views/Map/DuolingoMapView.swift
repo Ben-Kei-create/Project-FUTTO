@@ -2,12 +2,11 @@ import SwiftUI
 
 /// 温度の旅路を表すステージデータ
 struct TemperatureStage: Identifiable, Equatable {
-    let id = UUID()
+    let id: Int
     let name: String
     let temperature: Float
     let description: String
     let color: Color
-    let isLocked: Bool
     let commentary: String
     let scientificFact: String
     
@@ -24,6 +23,9 @@ struct DuolingoMapView: View {
     // MARK: - Properties
     
     @Environment(AppState.self) private var appState
+    @State private var showSettings = false
+    @State private var showTutorial = false
+    @AppStorage("hasSeenTutorial") private var hasSeenTutorial = false
     
     // MARK: - Helper
     
@@ -58,6 +60,25 @@ struct DuolingoMapView: View {
                 }
             }
             .environment(appState) // StagePathViewへ渡す
+            VStack {
+                HStack {
+                    Spacer()
+                    Button { showSettings = true } label: {
+                        Label("設定", systemImage: "gearshape")
+                            .padding(10)
+                            .background(.regularMaterial, in: Capsule())
+                    }
+                }
+                Spacer()
+            }
+            .padding()
+        }
+        .onAppear { if !hasSeenTutorial { showTutorial = true } }
+        .sheet(isPresented: $showSettings, onDismiss: {
+            if !hasSeenTutorial { showTutorial = true }
+        }) { SettingsView() }
+        .fullScreenCover(isPresented: $showTutorial) {
+            TutorialView(isPresented: $showTutorial)
         }
     }
 }
@@ -103,11 +124,14 @@ struct StagePathView: View {
                     let y = CGFloat(index) * nodeSpacing + (nodeSpacing / 2)
                     let x = centerX + sin(CGFloat(index) * frequency) * amplitude // sin波で配置
                     
-                    StageNodeView(stage: stage, isLocked: isLocked(stage: stage, index: index))
-                        .position(x: x, y: y)
-                        .onTapGesture {
-                            appState.startSimulation(for: stage)
-                        }
+                    let locked = isLocked(stage: stage, index: index)
+                    Button { appState.startSimulation(for: stage) } label: {
+                        StageNodeView(stage: stage, isLocked: locked)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(locked)
+                    .accessibilityLabel(stage.name + (locked ? "、ロック中" : ""))
+                    .position(x: x, y: y)
                 }
             }
         }
@@ -118,7 +142,7 @@ struct StagePathView: View {
         if appState.isDebugMode { return false }
         
         // PersistenceManagerに問い合わせ
-        return PersistenceManager.shared.isLocked(stageIndex: index)
+        return PersistenceManager.shared.isLocked(stageIndex: stage.id)
     }
 }
 

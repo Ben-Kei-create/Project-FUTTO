@@ -5,6 +5,7 @@ import SwiftUI
 struct MolecularCanvas: View {
     
     @Bindable var universe: UniverseManager
+    var paused = false
     
     /// タップ位置（加熱エフェクト用）
     @State private var tapLocation: CGPoint?
@@ -12,7 +13,7 @@ struct MolecularCanvas: View {
     
     var body: some View {
         GeometryReader { geometry in
-            TimelineView(.animation) { timeline in
+            TimelineView(.animation(paused: paused)) { timeline in
                 Canvas { context, size in
                     // 背景描画
                     drawBackground(context: context, size: size)

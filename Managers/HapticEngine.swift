@@ -17,8 +17,14 @@ final class HapticEngine {
     
     // MARK: - Initialization
     
-    init() {
-        prepareHaptics()
+    init() {}
+
+    func start() {
+        if let engine {
+            try? engine.start()
+        } else {
+            prepareHaptics()
+        }
     }
     
     // MARK: - Setup
@@ -203,7 +209,9 @@ final class HapticEngine {
     
     /// エンジンを停止
     func stop() {
+        engine?.resetHandler = nil
         engine?.stop()
+        engine = nil
     }
     
     deinit {

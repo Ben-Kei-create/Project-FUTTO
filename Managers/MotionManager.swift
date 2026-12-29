@@ -24,14 +24,13 @@ final class MotionManager: @unchecked Sendable {
     
     // MARK: - Initialization
     
-    init() {
-        setupMotion()
-    }
+    init() {}
     
     // MARK: - Setup
     
     /// CoreMotionを初期化
-    private func setupMotion() {
+    func start() {
+        guard !motionManager.isDeviceMotionActive else { return }
         guard motionManager.isDeviceMotionAvailable else {
             print("⚠️ Device Motion not available")
             // シミュレータ用フォールバック：下向き重力
@@ -84,15 +83,15 @@ final class MotionManager: @unchecked Sendable {
     private func gravityInfluence(for phase: PhaseState) -> Float {
         switch phase {
         case .absoluteZero:
-            return 0.0  // 絶対零度では粒子は動かない
+            return 0.0  // ゲームの極低温演出では停止させる
         case .solid:
-            return 1.0  // 100% - 完全に重力に支配される
+            return 1.0  // ゲーム内の傾き操作の強さ
         case .liquid:
-            return 0.8  // 80% - 粘性あり、ゆっくり流れる
+            return 0.8  // ゲーム内の傾き操作の強さ
         case .gas:
-            return 0.1  // 10% - 熱運動が圧倒的に勝る
+            return 0.1  // ゲーム内の傾き操作の強さ
         case .plasma:
-            return 0.0  // 0% - 反重力（異常な挙動）
+            return 0.1  // 高温でも重力は消えない。傾き操作は演出
         }
     }
     

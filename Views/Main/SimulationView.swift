@@ -4,9 +4,11 @@ import SwiftUI
 struct SimulationView: View {
     
     @Environment(AppState.self) private var appState
+    @Environment(\.scenePhase) private var scenePhase
     
     /// ステージ情報
     let stage: TemperatureStage
+    @State private var showStageInfo = false
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -25,7 +27,7 @@ struct SimulationView: View {
         GeometryReader { geometry in
             ZStack {
                 // 分子キャンバス（全画面）
-                MolecularCanvas(universe: universe)
+                MolecularCanvas(universe: universe, paused: scenePhase != .active)
                     .ignoresSafeArea()
                 
                 // UI オーバーレイ
@@ -48,6 +50,11 @@ struct SimulationView: View {
                             .cornerRadius(20)
                         }
                         Spacer()
+                        Button { showStageInfo = true } label: {
+                            Label("温度の解説", systemImage: "info.circle")
+                                .foregroundStyle(.white)
+                        }
+                        .accessibilityLabel("ステージの温度解説")
                     }
                     .padding()
                     
@@ -64,8 +71,16 @@ struct SimulationView: View {
                 }
             }
             .onAppear {
-                // 初期温度を強制設定（イニシャライザ時点でのboundsが不正確かもしれないため）
-                // ただしUniverseManagerのinitで温度設定済み
+                if scenePhase == .active { universe.start() }
+            }
+            .alert(stage.name, isPresented: $showStageInfo) {
+                Button("閉じる", role: .cancel) {}
+            } message: {
+                Text(stage.scientificFact + "\n温度の目安・相は条件によります。")
+            }
+            .onDisappear { universe.stop() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { universe.start() } else { universe.stop() }
             }
         }
     }

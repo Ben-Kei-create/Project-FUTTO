@@ -10,17 +10,17 @@ struct TutorialView: View {
         TutorialStep(
             icon: "hand.tap.fill",
             title: "画面をタップして加熱せよ",
-            description: "分子を温めるには、画面をタップしてエネルギーを与えます"
+            description: "画面をタップすると、模型で指定した温度が上がります。"
         ),
         TutorialStep(
             icon: "thermometer.medium",
             title: "温度を観察しよう",
-            description: "温度が上がると、分子の動きが激しくなります"
+            description: "温度に応じて粒子の表示速度を調節します。実測速度ではありません。"
         ),
         TutorialStep(
             icon: "drop.fill",
             title: "相転移を体験",
-            description: "固体→液体→気体→プラズマへの変化を楽しもう"
+            description: "物質の状態をイメージした演出です。実際の相は物質と圧力にも依存します。"
         )
     ]
     

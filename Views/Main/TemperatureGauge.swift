@@ -14,7 +14,7 @@ struct TemperatureGauge: View {
     
     /// 温度の正規化値（0-1）
     private var normalizedTemperature: CGFloat {
-        CGFloat(min(universe.temperature / maxDisplayTemp, 1.0))
+        CGFloat(max(0, min(universe.temperature / maxDisplayTemp, 1.0)))
     }
     
     var body: some View {
@@ -30,6 +30,10 @@ struct TemperatureGauge: View {
             
             // シュール解説
             surrealDescription
+            Text("2D演出モデル・水の融点／沸点は標準気圧付近の参考。物質と圧力により相は変化します。傾きは操作用、温度は外部指定です。")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
         .padding()
         .background(
@@ -86,6 +90,7 @@ struct TemperatureGauge: View {
                 DragGesture()
                     .onChanged { value in
                         isDragging = true
+                        guard geometry.size.width > 0 else { return }
                         let ratio = max(0, min(1, value.location.x / geometry.size.width))
                         universe.setTemperature(Float(ratio) * maxDisplayTemp)
                     }
@@ -107,7 +112,7 @@ struct TemperatureGauge: View {
             Spacer()
             
             // 粒子の平均速度
-            Text("v̄ = \(String(format: "%.1f", universe.averageSpeed)) px/s")
+            Text("画面速度 \(String(format: "%.1f", universe.averageSpeed)) pt/s")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -129,8 +134,10 @@ struct TemperatureGauge: View {
     private var formattedTemperature: String {
         if universe.temperature < 1000 {
             return String(format: "%.0f", universe.temperature)
-        } else {
+        } else if universe.temperature < 1e6 {
             return String(format: "%.1fk", universe.temperature / 1000)
+        } else {
+            return String(format: "%.3e", universe.temperature)
         }
     }
     
@@ -170,8 +177,8 @@ struct TemperatureQuickControls: View {
     var body: some View {
         HStack(spacing: 12) {
             quickButton(label: "0K", temperature: 0, icon: "snowflake")
-            quickButton(label: "273K", temperature: 273, icon: "drop.fill")
-            quickButton(label: "373K", temperature: 373, icon: "cloud.fill")
+            quickButton(label: "273.15K", temperature: 273.15, icon: "drop.fill")
+            quickButton(label: "373.15K", temperature: 373.15, icon: "cloud.fill")
             quickButton(label: "10000K", temperature: 10000, icon: "sun.max.fill")
         }
     }

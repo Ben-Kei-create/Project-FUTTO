@@ -22,14 +22,14 @@ final class AppState {
     // MARK: - Progression
     
     /// クリア済みのステージIDセット
-    var clearedStageIds: Set<UUID> = []
+    var clearedStageIds: Set<Int> = []
     
     // MARK: - Actions
     
     /// シミュレーションを開始する
     func startSimulation(for stage: TemperatureStage) {
         // ロックされていたら開始しない（UI側でも制御するが念のため）
-        if stage.isLocked && !isDebugMode { return }
+        if PersistenceManager.shared.isLocked(stageIndex: stage.id) && !isDebugMode { return }
         
         // 画面遷移
         withAnimation {
@@ -39,7 +39,12 @@ final class AppState {
     
     /// 実験終了（リザルトへ）
     func finishSimulation(finalTemp: Double) {
+        guard case .simulation(let stage) = currentScreen, finalTemp.isFinite, finalTemp >= 0 else { return }
         self.lastReachedTemp = finalTemp
+        if !isDebugMode {
+            clearedStageIds.insert(stage.id)
+            PersistenceManager.shared.saveResult(temp: finalTemp, completedStage: stage.id)
+        }
         withAnimation {
             self.currentScreen = .result
         }

@@ -19,44 +19,20 @@ final class PersistenceManager {
     
     // MARK: - Actions
     
-    /// リザルトを保存し、アンロック判定を行う
-    /// - Parameter temp: 到達した温度
-    func saveResult(temp: Double) {
-        // 最高温度更新
-        if temp > highestTemp {
-            highestTemp = temp
-        }
-        
-        // アンロック判定
-        updateUnlockStatus(temp: temp)
+    /// クリアしたステージの次を開放する。温度とステージ順は別物。
+    func saveResult(temp: Double, completedStage: Int) {
+        guard temp.isFinite, temp >= 0, completedStage >= 0,
+              completedStage <= unlockedStageIndex else { return }
+        highestTemp = max(highestTemp, temp)
+        let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0
+        unlockedStageIndex = max(unlockedStageIndex, min(completedStage + 1, lastID))
     }
-    
-    /// 温度に基づいて新しいステージをアンロックする
-    private func updateUnlockStatus(temp: Double) {
-        // 温度とステージインデックスの対応
-        // 0: 0K (初期)
-        // 1: 100K (固体) -> 0Kクリアで解放？いや、到達温度で解放の方が自然
-        // 2: 273K (融点)
-        // 3: 300K (液体)
-        // 4: 373K (沸点)
-        // 5: 500K (気体)
-        // 6: 10000K (プラズマ)
-        
-        var newIndex = unlockedStageIndex
-        
-        if temp >= 50 { newIndex = max(newIndex, 1) }   // 50K超えたら固体ステージ解放
-        if temp >= 200 { newIndex = max(newIndex, 2) }  // 融点手前
-        if temp >= 280 { newIndex = max(newIndex, 3) }  // 液体
-        if temp >= 350 { newIndex = max(newIndex, 4) }  // 沸点
-        if temp >= 450 { newIndex = max(newIndex, 5) }  // 気体
-        if temp >= 5000 { newIndex = max(newIndex, 6) } // プラズマ
-        
-        if newIndex > unlockedStageIndex {
-            unlockedStageIndex = newIndex
-            print("🔓 Stage unlocked: \(newIndex)")
-        }
+
+    func resetProgress() {
+        highestTemp = 0
+        unlockedStageIndex = 0
     }
-    
+
     /// ステージがロックされているか判定
     func isLocked(stageIndex: Int) -> Bool {
         return stageIndex > unlockedStageIndex

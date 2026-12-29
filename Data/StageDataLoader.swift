@@ -29,11 +29,11 @@ final class StageDataLoader {
             
             return container.stages.map { stageData in
                 TemperatureStage(
+                    id: stageData.id,
                     name: stageData.name,
                     temperature: stageData.temperature,
                     description: stageData.description,
                     color: colorForPhase(stageData.phase),
-                    isLocked: stageData.id != 0, // 最初のステージ以外はロック
                     commentary: stageData.commentary,
                     scientificFact: stageData.scientificFact
                 )
@@ -70,31 +70,31 @@ final class StageDataLoader {
     private static func fallbackStages() -> [TemperatureStage] {
         return [
             TemperatureStage(
+                id: 0,
                 name: "絶対零度の村",
                 temperature: 0,
-                description: "全ての運動が停止する静寂の世界",
+                description: "古典的な熱運動を止める演出",
                 color: colorForPhase("absoluteZero"),
-                isLocked: false,
                 commentary: "完全なる静寂",
-                scientificFact: "絶対零度では分子運動が停止します"
+                scientificFact: "絶対零度では熱励起が最低となるが、量子的なゼロ点運動は残り得ます"
             ),
             TemperatureStage(
+                id: 1,
                 name: "常温の世界",
                 temperature: 300,
                 description: "私たちが生きる温度",
                 color: colorForPhase("liquid"),
-                isLocked: true,
                 commentary: "ちょうどいい温度",
                 scientificFact: "室温は約300Kです"
             ),
             TemperatureStage(
+                id: 2,
                 name: "沸点の峠",
                 temperature: 373,
                 description: "水が沸騰する温度",
                 color: colorForPhase("gas"),
-                isLocked: true,
                 commentary: "水蒸気爆発の予感",
-                scientificFact: "水は100°C(373K)で沸騰します"
+                scientificFact: "標準気圧付近では水は約100°C(373.15K)で沸騰します"
             )
         ]
     }

@@ -7,10 +7,6 @@ final class PhysicsEngine {
     
     // MARK: - Constants
     
-    /// ボルツマン定数 (J/K) - 実際の値
-    /// シミュレーションでは温度スケールを調整して使用
-    static let kB: Float = 1.380649e-23
-    
     /// シミュレーション用の温度スケーリング係数
     /// 300K（常温）で適度な速度になるよう調整
     static let temperatureScale: Float = 0.5
@@ -133,15 +129,14 @@ final class PhysicsEngine {
     // MARK: - Temperature-Based Velocity
     
     /// 温度に基づく平均速度を計算
-    /// ボルツマン分布: v_avg = sqrt(8 * kB * T / (π * m))
-    /// シミュレーション用にスケーリング
+    /// 画面上の演出用速度（pt/s）。分子の実測速度ではない。
     static func averageSpeed(forTemperature temperature: Float, mass: Float = 1.0) -> Float {
         // 絶対零度では速度ゼロ
-        guard temperature > 0 else { return 0 }
+        guard temperature.isFinite, temperature > 0, mass.isFinite, mass > 0 else { return 0 }
         
         // シミュレーション用に調整した速度計算
         // 300K（常温）で約50ピクセル/秒程度になるようスケーリング
-        return sqrt(temperature) * temperatureScale
+        return sqrt(min(temperature, 15_000) / mass) * temperatureScale
     }
     
     /// 温度に基づいてランダムな速度を生成
@@ -152,7 +147,7 @@ final class PhysicsEngine {
         // Box-Muller変換で正規分布を生成（マクスウェル分布の近似）
         let u1 = Float.random(in: 0.0001...1)
         let u2 = Float.random(in: 0...1)
-        let magnitude = avgSpeed * sqrt(-2.0 * log(u1))
+        let magnitude = (avgSpeed / sqrt(Float.pi / 2)) * sqrt(-2.0 * log(u1))
         let angle = 2.0 * Float.pi * u2
         
         return SIMD2(magnitude * cos(angle), magnitude * sin(angle))
@@ -160,16 +155,16 @@ final class PhysicsEngine {
     
     // MARK: - Phase Detection (相状態判定)
     
-    /// 温度から相状態を判定
+    /// 水の標準気圧付近を参考にした画面演出区分。高温域は任意の演出であり、相判定ではない。
     static func detectPhase(temperature: Float) -> PhaseState {
         switch temperature {
         case ..<1:
             return .absoluteZero
-        case 1..<273:
+        case 1..<273.15:
             return .solid
-        case 273..<373:
+        case 273.15..<373.15:
             return .liquid
-        case 373..<10000:
+        case 373.15..<10000:
             return .gas
         default:
             return .plasma
@@ -179,11 +174,11 @@ final class PhysicsEngine {
 
 /// 物質の相状態
 enum PhaseState: String, CaseIterable {
-    case absoluteZero = "絶対零度"
-    case solid = "固体"
-    case liquid = "液体"
-    case gas = "気体"
-    case plasma = "プラズマ"
+    case absoluteZero = "極低温演出"
+    case solid = "固体風"
+    case liquid = "液体風"
+    case gas = "気体風"
+    case plasma = "高温・プラズマ風"
     
     /// 相状態に応じた色
     var color: (red: Float, green: Float, blue: Float) {
@@ -200,7 +195,7 @@ enum PhaseState: String, CaseIterable {
     var surrealDescription: String {
         switch self {
         case .absoluteZero:
-            return "粒子たちは完全に動きを止め、宇宙の終わりを静かに待っている。"
+            return "古典模型では熱運動が静まる領域。量子的なゼロ点運動は残り得ます。"
         case .solid:
             return "粒子たちは互いに腕を組み、「動くな」と念じながらガタガタ震えている。"
         case .liquid:
@@ -208,7 +203,7 @@ enum PhaseState: String, CaseIterable {
         case .gas:
             return "粒子たちは猛烈なスピードで直進し、壁に激突するたびに「痛い」と赤くなる。"
         case .plasma:
-            return "粒子の核と電子が別れ、「さようなら」と叫びながら崩壊している。"
+            return "高温の演出。プラズマは自由電子とイオンを含む状態で、原子核の崩壊を意味しません。"
         }
     }
 }

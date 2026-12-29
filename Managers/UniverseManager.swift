@@ -13,7 +13,7 @@ final class UniverseManager {
     var particles: [ParticleState]
     
     /// 現在の温度(ケルビン)
-    var temperature: Float {
+    private(set) var temperature: Float {
         didSet {
             // 温度変更時に粒子の速度を更新
             if temperature != oldValue {
@@ -23,9 +23,9 @@ final class UniverseManager {
                 AudioEngine.shared.updateAmbient(temperature: temperature)
                 
                 // 沸騰音の制御
-                if temperature >= 373 && oldValue < 373 {
+                if temperature >= 373.15 && oldValue < 373.15 {
                     AudioEngine.shared.startBoiling()
-                } else if temperature < 373 && oldValue >= 373 {
+                } else if temperature < 373.15 && oldValue >= 373.15 {
                     AudioEngine.shared.stopBoiling()
                 }
             }
@@ -87,7 +87,8 @@ final class UniverseManager {
     private func setupParticles(count: Int) {
         particles = []
         
-        let cols = Int(sqrt(Float(count)))
+        guard count > 0 else { return }
+        let cols = max(1, Int(sqrt(Float(count))))
         let rows = (count + cols - 1) / cols
         
         let spacing = SIMD2(
@@ -133,11 +134,11 @@ final class UniverseManager {
         }
         
         // デルタタイム計算（最大値で制限してスパイク防止）
-        let deltaTime = min(currentTime - lastUpdateTime, 1.0 / 30.0)
+        let deltaTime = max(0, min(currentTime - lastUpdateTime, 1.0 / 30.0))
         lastUpdateTime = currentTime
         
         // 絶対零度なら動かさない
-        guard temperature > 0.5 else { return }
+        guard temperature > 0.5, deltaTime > 0, bounds.x > 0, bounds.y > 0 else { return }
         
         let dt = Float(deltaTime)
         
@@ -238,19 +239,33 @@ final class UniverseManager {
     
     /// 加熱（タップ時に呼び出し）
     func heat(by delta: Float) {
-        temperature = max(0, temperature + delta)
+        setTemperature(temperature + delta)
     }
     
     /// 冷却
     func cool(by delta: Float) {
-        temperature = max(0, temperature - delta)
+        setTemperature(temperature - delta)
     }
     
     /// 温度を直接設定
     func setTemperature(_ newTemperature: Float) {
+        guard newTemperature.isFinite else { return }
         temperature = max(0, newTemperature)
     }
     
+    func start() {
+        lastUpdateTime = 0
+        motionManager.start()
+        hapticEngine.start()
+    }
+
+    func stop() {
+        lastUpdateTime = 0
+        motionManager.stop()
+        hapticEngine.stop()
+        AudioEngine.shared.stopAllSounds()
+    }
+
     // MARK: - Helpers
     
     /// 温度に応じた基本感情を返す
