@@ -33,7 +33,7 @@ final class PersistenceManager {
               !records.contains(where: { $0.id == record.id }),
               let encoded = try? JSONEncoder().encode(ExperimentRecord.sanitized(records + [record])) else { return false }
         defaults.set(encoded, forKey: recordKey)
-        defaults.set(max(highestTemp, record.finalTemperature, record.initialTemperature), forKey: "highestTemp")
+        defaults.set(max(highestTemp, record.knownMaximum), forKey: "highestTemp")
         defaults.set(min(lastStageID, max(unlockedStageIndex, record.stageID + 1)), forKey: "unlockedStageIndex")
         return true
     }

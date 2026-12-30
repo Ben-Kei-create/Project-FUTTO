@@ -41,7 +41,7 @@ struct SimulationView: View {
                     HStack {
                         Button(action: {
                             // 実験終了（現在の温度を持ってリザルトへ）
-                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction)
+                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction, peakTemperature: Double(universe.peakTemperature))
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "flag.checkered")
@@ -85,6 +85,10 @@ struct SimulationView: View {
                     .padding(.horizontal)
                     .foregroundStyle(.white)
 
+                    Text("今回の最高設定温度： " + ModelTemperature.formatted(Double(universe.peakTemperature)) + " K")
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .padding(.horizontal)
                     // 温度ゲージ
                     TemperatureGauge(universe: universe)
                         .padding(.horizontal)

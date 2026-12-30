@@ -80,4 +80,23 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(decoded.speedPrediction, .quadruple)
         XCTAssertTrue(decoded.isValid)
     }
+
+    func testPeakAndSearchAreBackwardCompatible() throws {
+        let old = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300)
+        XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(old)).peakTemperature)
+        XCTAssertEqual(old.knownMaximum, 300)
+        let updated = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400, peakTemperature: 600)
+        XCTAssertTrue(updated.isValid)
+        XCTAssertEqual(updated.knownMaximum, 600)
+        XCTAssertFalse(ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400, peakTemperature: 350).isValid)
+        XCTAssertEqual(ExperimentRecord.matching([old, updated], query: "氷", stageNames: [0: "氷", 1: "水"]), [old])
+        XCTAssertEqual(ExperimentRecord.matching([old, updated], query: "2", stageNames: [:]), [updated])
+        XCTAssertEqual(ModelTemperature.celsius(273.15), 0, accuracy: 0.0001)
+        XCTAssertEqual(ModelTemperature.formattedCelsius(Double(Float(273.15))), "0.00")
+        let universe = UniverseManager(particleCount: 0, bounds: CGSize(width: 100, height: 100), temperature: 300)
+        universe.setTemperature(1200)
+        universe.setTemperature(200)
+        XCTAssertEqual(universe.temperature, 200)
+        XCTAssertEqual(universe.peakTemperature, 1200)
+    }
 }

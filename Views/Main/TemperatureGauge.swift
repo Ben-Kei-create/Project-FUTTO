@@ -5,6 +5,7 @@ import SwiftUI
 struct TemperatureGauge: View {
     
     @Bindable var universe: UniverseManager
+    @AppStorage("showCelsius") private var showCelsius = false
     
     /// 温度調整用のドラッグ状態
     @State private var isDragging = false
@@ -58,9 +59,12 @@ struct TemperatureGauge: View {
                 .lineLimit(1)
                 .foregroundStyle(temperatureColor)
             
-            Text("K")
+            Text(showCelsius ? "°C" : "K")
                 .font(.system(size: 18, weight: .light))
                 .foregroundStyle(.secondary)
+            Button(showCelsius ? "Kで表示" : "°Cで表示") { showCelsius.toggle() }
+                .buttonStyle(.bordered)
+                .font(.caption)
         }
         .contentTransition(.numericText())
         .animation(.spring(duration: 0.3), value: universe.temperature)
@@ -128,7 +132,7 @@ struct TemperatureGauge: View {
             Spacer()
             
             // 粒子の平均速度
-            Text("画面速度 \(String(format: "%.1f", universe.averageSpeed)) pt/s")
+            Text("画面の平均速度 \(String(format: "%.1f", universe.averageSpeed)) pt/s")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -148,7 +152,7 @@ struct TemperatureGauge: View {
     
     /// フォーマットされた温度文字列
     private var formattedTemperature: String {
-        ModelTemperature.formatted(Double(universe.temperature))
+        showCelsius ? ModelTemperature.formattedCelsius(Double(universe.temperature)) : ModelTemperature.formatted(Double(universe.temperature))
     }
     
     /// 温度に応じた色

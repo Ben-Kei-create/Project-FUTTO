@@ -14,7 +14,8 @@ struct ResultOverlayView: View {
             // 背景：完全な黒
             Color.black.ignoresSafeArea()
             
-            VStack(spacing: 30) {
+            ScrollView {
+            VStack(spacing: 20) {
                 Spacer()
                 
                 // 到達温度
@@ -31,6 +32,10 @@ struct ResultOverlayView: View {
                         .foregroundStyle(.white.opacity(0.8))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
+                    if let peak = record.peakTemperature {
+                        Text("最高設定温度： " + ModelTemperature.formatted(peak) + " K")
+                            .font(.caption)
+                    }
                     if let prediction = record.speedPrediction {
                         Text("予想： " + prediction.title + " ／ モデルの比較：約2倍")
                             .font(.caption)
@@ -72,6 +77,7 @@ struct ResultOverlayView: View {
                         .cornerRadius(30)
                 }
                 .padding(.bottom, 60)
+            }
             }
             .opacity(opacity)
             .offset(y: textOffset)

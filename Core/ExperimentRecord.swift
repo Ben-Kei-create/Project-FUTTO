@@ -8,22 +8,44 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
     let initialTemperature: Double
     let finalTemperature: Double
     let speedPrediction: SpeedPrediction?
+    /// Nil for records created before tracking the full experiment.
+    let peakTemperature: Double?
 
     init(stageID: Int, initialTemperature: Double, finalTemperature: Double,
-         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil) {
+         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil) {
         self.stageID = stageID
         self.initialTemperature = initialTemperature
         self.finalTemperature = finalTemperature
         self.id = id
         self.date = date
         self.speedPrediction = speedPrediction
+        self.peakTemperature = peakTemperature
     }
 
     var isValid: Bool {
         (0..<100).contains(stageID) &&
         ModelTemperature.isValid(initialTemperature) &&
         ModelTemperature.isValid(finalTemperature) &&
-        date.timeIntervalSinceReferenceDate.isFinite
+        date.timeIntervalSinceReferenceDate.isFinite &&
+        validPeak
+    }
+
+    private var validPeak: Bool {
+        guard let peakTemperature else { return true }
+        return ModelTemperature.isValid(peakTemperature) &&
+            peakTemperature >= max(initialTemperature, finalTemperature)
+    }
+
+    /// A lower bound for legacy records; new records contain the tracked peak.
+    var knownMaximum: Double { peakTemperature ?? max(initialTemperature, finalTemperature) }
+
+    static func matching(_ records: [Self], query: String, stageNames: [Int: String]) -> [Self] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return records }
+        return records.filter {
+            (stageNames[$0.stageID] ?? "").localizedStandardContains(term) ||
+                String($0.stageID + 1).localizedStandardContains(term)
+        }
     }
 
     static func sanitized(_ records: [Self]) -> [Self] {
@@ -39,6 +61,14 @@ enum ModelTemperature {
 
     static func isValid(_ value: Double) -> Bool {
         value.isFinite && value >= 0 && value <= Double(maximum)
+    }
+
+    static func celsius(_ kelvin: Double) -> Double { kelvin - 273.15 }
+
+    static func formattedCelsius(_ kelvin: Double) -> String {
+        let value = celsius(kelvin)
+        if abs(value) < 0.005 { return "0.00" }
+        return formatted(value)
     }
 
     static func formatted(_ value: Double) -> String {

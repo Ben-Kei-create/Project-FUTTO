@@ -33,6 +33,9 @@ final class UniverseManager {
         }
     }
     
+    /// Maximum configured model temperature since this experiment started.
+    private(set) var peakTemperature: Float
+
     /// シミュレーション空間のサイズ
     var bounds: SIMD2<Float>
     
@@ -76,7 +79,9 @@ final class UniverseManager {
     ///   - temperature: 初期温度（ケルビン）
     init(particleCount: Int = 100, bounds: CGSize, temperature: Float = 300) {
         self.bounds = SIMD2(Float(bounds.width), Float(bounds.height))
-        self.temperature = temperature.isFinite ? min(max(temperature, 0), ModelTemperature.maximum) : 0
+        let initialTemperature = temperature.isFinite ? min(max(temperature, 0), ModelTemperature.maximum) : 0
+        self.temperature = initialTemperature
+        self.peakTemperature = initialTemperature
         self.particles = []
         
         // 粒子を初期配置
@@ -255,6 +260,7 @@ final class UniverseManager {
     func setTemperature(_ newTemperature: Float) {
         guard newTemperature.isFinite else { return }
         temperature = min(max(0, newTemperature), ModelTemperature.maximum)
+        peakTemperature = max(peakTemperature, temperature)
     }
     
     func start() {
