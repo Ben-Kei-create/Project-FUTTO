@@ -19,6 +19,7 @@ final class UniverseManager {
             if temperature != oldValue {
                 adjustVelocitiesToTemperature()
                 
+                guard isRunning else { return }
                 // 環境音を更新
                 AudioEngine.shared.updateAmbient(temperature: temperature)
                 
@@ -58,6 +59,7 @@ final class UniverseManager {
     // MARK: - Private Properties
     
     private var lastUpdateTime: TimeInterval = 0
+    private var isRunning = false
     
     /// ハプティックフィードバックエンジン
     let hapticEngine = HapticEngine()
@@ -128,6 +130,7 @@ final class UniverseManager {
     /// フレーム更新
     /// - Parameter currentTime: 現在時刻
     func update(currentTime: TimeInterval) {
+        guard isRunning, currentTime.isFinite else { return }
         // 初回呼び出し時の初期化
         if lastUpdateTime == 0 {
             lastUpdateTime = currentTime
@@ -255,12 +258,17 @@ final class UniverseManager {
     }
     
     func start() {
+        guard !isRunning else { return }
+        isRunning = true
         lastUpdateTime = 0
         motionManager.start()
         hapticEngine.start()
+        AudioEngine.shared.updateAmbient(temperature: temperature)
+        if temperature >= 373.15 { AudioEngine.shared.startBoiling() }
     }
 
     func stop() {
+        isRunning = false
         lastUpdateTime = 0
         motionManager.stop()
         hapticEngine.stop()

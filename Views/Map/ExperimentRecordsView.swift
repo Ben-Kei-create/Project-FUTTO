@@ -22,6 +22,10 @@ struct ExperimentRecordsView: View {
                                 .font(.headline)
                             Text(ModelTemperature.formatted(record.initialTemperature) + " → " + ModelTemperature.formatted(record.finalTemperature) + " K")
                                 .font(.subheadline)
+                            if let prediction = record.speedPrediction {
+                                Text("予想： " + prediction.title + " ／ モデルの比較：約2倍")
+                                    .font(.caption)
+                            }
                             Text(record.date, format: .dateTime.year().month().day().hour().minute())
                                 .font(.caption)
                                 .foregroundStyle(.secondary)

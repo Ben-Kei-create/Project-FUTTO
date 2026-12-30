@@ -7,14 +7,16 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
     let date: Date
     let initialTemperature: Double
     let finalTemperature: Double
+    let speedPrediction: SpeedPrediction?
 
     init(stageID: Int, initialTemperature: Double, finalTemperature: Double,
-         id: UUID = UUID(), date: Date = Date()) {
+         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil) {
         self.stageID = stageID
         self.initialTemperature = initialTemperature
         self.finalTemperature = finalTemperature
         self.id = id
         self.date = date
+        self.speedPrediction = speedPrediction
     }
 
     var isValid: Bool {

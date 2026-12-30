@@ -70,4 +70,14 @@ final class FUTTOTests: XCTestCase {
         defaults.set(Data("broken".utf8), forKey: "experimentRecords.v1")
         XCTAssertTrue(store.records.isEmpty)
     }
+
+    func testControlledSpeedLessonAndRecordCompatibility() throws {
+        XCTAssertEqual(SpeedLesson.ratio, 2, accuracy: 0.0001)
+        let legacy = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300)
+        XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(legacy)).speedPrediction)
+        let complete = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 1200, speedPrediction: .quadruple)
+        let decoded = try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(complete))
+        XCTAssertEqual(decoded.speedPrediction, .quadruple)
+        XCTAssertTrue(decoded.isValid)
+    }
 }

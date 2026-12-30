@@ -31,6 +31,12 @@ struct ResultOverlayView: View {
                         .foregroundStyle(.white.opacity(0.8))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal)
+                    if let prediction = record.speedPrediction {
+                        Text("予想： " + prediction.title + " ／ モデルの比較：約2倍")
+                            .font(.caption)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
                 }
                 
                 // 区切り線

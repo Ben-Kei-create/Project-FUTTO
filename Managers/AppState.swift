@@ -42,9 +42,9 @@ final class AppState {
     }
     
     /// 実験終了（リザルトへ）
-    func finishSimulation(finalTemp: Double) {
+    func finishSimulation(finalTemp: Double, speedPrediction: SpeedPrediction? = nil) {
         guard case .simulation(let stage) = currentScreen, ModelTemperature.isValid(finalTemp) else { return }
-        let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp)
+        let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp, speedPrediction: speedPrediction)
         if !isDebugMode {
             let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0
             guard PersistenceManager.shared.saveResult(record, lastStageID: lastID) else { return }

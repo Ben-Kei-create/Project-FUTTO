@@ -46,6 +46,7 @@ struct MolecularCanvas: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        guard !paused else { return }
                         // タップで加熱
                         tapLocation = value.location
                         showHeatEffect = true

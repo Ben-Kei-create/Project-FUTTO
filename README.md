@@ -20,3 +20,13 @@ FUTTOスキームを選択し、Simulatorで起動。Teamと配信用Bundle ID�
 教材の重点訂正：冷凍庫の温度は[FoodSafety.gov](https://www.foodsafety.gov/food-safety-charts/cold-food-storage-charts)、深海水温は[NOAA](https://oceanexplorer.noaa.gov/ocean-fact/temp-vary/)、日最高気温の定義は[気象庁](https://www.jma.go.jp/jma/kishou/know/yougo_hp/kion.html)、宇宙背景放射は[NASA COBE/FIRAS](https://lambda.gsfc.nasa.gov/product/cobe/firas_overview.html)、プランク温度の値は[NIST CODATA](https://physics.nist.gov/cgi-bin/cuu/Value?plktmp)、PCR伸長とアニーリングは[酵素メーカーの資料](https://www.thermofisher.com/jp/ja/home/references/protocols/nucleic-acid-amplification-and-expression-profiling/pcr-protocol/superfi-pcr-protocol.html)を参照。核融合温度を一律な閾値として扱わず、世界記録や未実証の最高温度の断定も除きました。全100件の監修は継続課題です。
 
 前回CIのrun 52634057215は失敗で、実行ログが確認できないためコンパイルの成否は不明です。この段階ではCI設定の推測修正はせず、記録の上限・破損・旧キー移行テストを追加しました。実機およびXcodeによる確認は別途必要です。
+
+## 予想と観察（第3段階）
+
+各ステージから任意で「予想と観察」を開き、同じ質量・300 K対1200 Kで目標速度の比を予想します。選択後にモデルの計算値と棒の長さを比較し、平方根の関係を解説します。画面速度は実測値ではなく、相・物質・圧力を厳密に再現しません。比較後は設定温度をワンタップで自由実験へ反映できます。回答済みの予想は結果と履歴に保存します。旧記録に予想がなくても読み込み可能で、未回答でも進捗には影響しません。
+
+一時停止・再開と教材/解説表示中の停止を追加しました。停止中のキャンバス加熱は無効ですが、温度ゲージの条件設定は可能です。実機・シミュレータでの確認は未実施です。
+
+CI run 52642973685 の再実行でXcodeプロジェクト生成は成功しましたが、AppIconが適用できずビルド失敗。実ファイルは640px JPEG（.png拡張子）だったため既存画像の意匠を保持して1024×1024 RGB PNGに変換しました。再ビルド結果は未確認です。
+
+ロードマップ対応：11、14、28、29、30（速度関係の確認問題1件のみ）、36、65（固定条件の予想結果のみ）、86・87（テスト追加、未実行）。全項目の完了を意味しません。

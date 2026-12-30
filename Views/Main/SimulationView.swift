@@ -9,6 +9,11 @@ struct SimulationView: View {
     /// ステージ情報
     let stage: TemperatureStage
     @State private var showStageInfo = false
+    @State private var showLesson = false
+    @State private var paused = false
+    @State private var completedPrediction: SpeedPrediction?
+
+    private var simulationPaused: Bool { paused || showLesson || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -27,7 +32,7 @@ struct SimulationView: View {
         GeometryReader { geometry in
             ZStack {
                 // 分子キャンバス（全画面）
-                MolecularCanvas(universe: universe, paused: scenePhase != .active)
+                MolecularCanvas(universe: universe, paused: simulationPaused)
                     .ignoresSafeArea()
                 
                 // UI オーバーレイ
@@ -36,7 +41,7 @@ struct SimulationView: View {
                     HStack {
                         Button(action: {
                             // 実験終了（現在の温度を持ってリザルトへ）
-                            appState.finishSimulation(finalTemp: Double(universe.temperature))
+                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction)
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "flag.checkered")
@@ -61,6 +66,14 @@ struct SimulationView: View {
                     Spacer()
                     
                     HStack {
+                        Button(paused ? "再開" : "一時停止", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
+                        Spacer()
+                        Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
+                    }
+                    .font(.subheadline)
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal)
+                    HStack {
                         Text("開始 " + ModelTemperature.formatted(Double(stage.temperature)) + " K")
                         Spacer()
                         Button("−10 K") { universe.cool(by: 10) }
@@ -83,7 +96,7 @@ struct SimulationView: View {
                 }
             }
             .onAppear {
-                if scenePhase == .active { universe.start() }
+                if !simulationPaused { universe.start() }
             }
             .alert(stage.name, isPresented: $showStageInfo) {
                 Button("閉じる", role: .cancel) {}
@@ -91,8 +104,11 @@ struct SimulationView: View {
                 Text(stage.scientificFact + "\n温度の目安・相は条件によります。")
             }
             .onDisappear { universe.stop() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { universe.start() } else { universe.stop() }
+            .sheet(isPresented: $showLesson) {
+                SpeedLessonView(completedPrediction: $completedPrediction) { universe.setTemperature($0) }
+            }
+            .onChange(of: simulationPaused) { _, isPaused in
+                if isPaused { universe.stop() } else { universe.start() }
             }
         }
     }
