@@ -36,6 +36,14 @@ struct ResultOverlayView: View {
                         Text("最高設定温度： " + ModelTemperature.formatted(peak) + " K")
                             .font(.caption)
                     }
+                    if let note = record.observationNote {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("観察メモ").font(.headline)
+                            Text(note).font(.body)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                    }
                     if let prediction = record.speedPrediction {
                         Text("予想： " + prediction.title + " ／ モデルの比較：約2倍")
                             .font(.caption)

@@ -99,4 +99,16 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(universe.temperature, 200)
         XCTAssertEqual(universe.peakTemperature, 1200)
     }
+
+    func testObservationNotesAreBoundedAndBackwardCompatible() throws {
+        let legacy = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300)
+        XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(legacy)).observationNote)
+        XCTAssertNil(ExperimentRecord.normalizedNote("   "))
+        XCTAssertEqual(ExperimentRecord.normalizedNote("  動きが速くなった。  "), "動きが速くなった。")
+        let updated = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 600,
+                                       observationNote: String(repeating: "粒", count: 250))
+        XCTAssertEqual(updated.observationNote?.count, ExperimentRecord.noteLimit)
+        XCTAssertTrue(updated.isValid)
+        XCTAssertEqual(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(updated)), updated)
+    }
 }

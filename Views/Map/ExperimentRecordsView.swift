@@ -82,6 +82,10 @@ struct ExperimentRecordsView: View {
             } else {
                 Text("最高設定温度：未記録（旧形式）").font(.caption)
             }
+            if let note = record.observationNote {
+                Text("観察メモ：" + note)
+                    .font(.caption)
+            }
             if let prediction = record.speedPrediction {
                 Text("予想：" + prediction.title + " ／ モデルの比較：約2倍")
                     .font(.caption)

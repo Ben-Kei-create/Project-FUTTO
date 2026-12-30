@@ -10,10 +10,12 @@ struct SimulationView: View {
     let stage: TemperatureStage
     @State private var showStageInfo = false
     @State private var showLesson = false
+    @State private var showObservation = false
+    @State private var observationNote = ""
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -41,7 +43,7 @@ struct SimulationView: View {
                     HStack {
                         Button(action: {
                             // 実験終了（現在の温度を持ってリザルトへ）
-                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction, peakTemperature: Double(universe.peakTemperature))
+                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction, peakTemperature: Double(universe.peakTemperature), observationNote: observationNote)
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "flag.checkered")
@@ -69,6 +71,7 @@ struct SimulationView: View {
                         Button(paused ? "再開" : "一時停止", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                         Spacer()
                         Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
+                        Button("観察メモ", systemImage: "note.text") { showObservation = true }
                     }
                     .font(.subheadline)
                     .buttonStyle(.bordered)
@@ -110,6 +113,9 @@ struct SimulationView: View {
             .onDisappear { universe.stop() }
             .sheet(isPresented: $showLesson) {
                 SpeedLessonView(completedPrediction: $completedPrediction) { universe.setTemperature($0) }
+            }
+            .sheet(isPresented: $showObservation) {
+                ObservationNoteView(note: $observationNote)
             }
             .onChange(of: simulationPaused) { _, isPaused in
                 if isPaused { universe.stop() } else { universe.start() }

@@ -209,7 +209,8 @@ final class HapticEngine {
     
     /// エンジンを停止
     func stop() {
-        engine?.resetHandler = nil
+        // ResetHandler is non-optional. Disable restarts before stopping.
+        engine?.resetHandler = {}
         engine?.stop()
         engine = nil
     }
