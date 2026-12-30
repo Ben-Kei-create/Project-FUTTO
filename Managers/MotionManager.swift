@@ -100,6 +100,7 @@ final class MotionManager: @unchecked Sendable {
     /// モーション更新を停止
     func stop() {
         motionManager.stopDeviceMotionUpdates()
+        gravityVector = .zero
         print("⏸️ Motion manager stopped")
     }
     

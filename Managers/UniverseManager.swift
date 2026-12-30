@@ -63,6 +63,7 @@ final class UniverseManager {
     
     private var lastUpdateTime: TimeInterval = 0
     private var isRunning = false
+    private(set) var motionEnabled = true
     
     /// ハプティックフィードバックエンジン
     let hapticEngine = HapticEngine()
@@ -152,7 +153,7 @@ final class UniverseManager {
         let dt = Float(deltaTime)
         
         // 1. 重力加速度を適用（相状態に応じた影響度）
-        let gravity = motionManager.gravityAcceleration(for: currentPhase)
+        let gravity: SIMD2<Float> = motionEnabled ? motionManager.gravityAcceleration(for: currentPhase) : .zero
         for i in particles.indices {
             particles[i].velocity += gravity * dt
         }
@@ -263,11 +264,22 @@ final class UniverseManager {
         peakTemperature = max(peakTemperature, temperature)
     }
     
+    /// Disables only additional tilt acceleration, not the existing velocities.
+    func setMotionEnabled(_ enabled: Bool) {
+        guard motionEnabled != enabled else { return }
+        motionEnabled = enabled
+        if enabled && isRunning { motionManager.start() } else { motionManager.stop() }
+    }
+
+    func speedSnapshot() -> SpeedSnapshot {
+        SpeedSnapshot(temperature: temperature, motionEnabled: motionEnabled, speeds: particles.map(\.speed))
+    }
+
     func start() {
         guard !isRunning else { return }
         isRunning = true
         lastUpdateTime = 0
-        motionManager.start()
+        if motionEnabled { motionManager.start() }
         hapticEngine.start()
         AudioEngine.shared.updateAmbient(temperature: temperature)
         if temperature >= 373.15 { AudioEngine.shared.startBoiling() }

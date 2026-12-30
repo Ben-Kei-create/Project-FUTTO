@@ -111,4 +111,29 @@ final class FUTTOTests: XCTestCase {
         XCTAssertTrue(updated.isValid)
         XCTAssertEqual(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(updated)), updated)
     }
+
+    func testScreenSpeedHistogramBoundariesAndEmpty() {
+        let snapshot = SpeedSnapshot(temperature: 300, motionEnabled: false,
+                                     speeds: [0, 9.9, 10, 19.9, 20, 39.9, 40, 79.9, 80, 200, .nan, .infinity, -1])
+        XCTAssertEqual(snapshot.bins, [2, 2, 2, 2, 2])
+        XCTAssertEqual(snapshot.count, 10)
+        XCTAssertEqual(snapshot.omitted, 3)
+        XCTAssertEqual(snapshot.fraction(in: 4), 0.2, accuracy: 0.0001)
+        XCTAssertEqual(snapshot.target, PhysicsEngine.averageSpeed(forTemperature: 300))
+        XCTAssertEqual(snapshot.fraction(in: -1), 0)
+        let empty = SpeedSnapshot(temperature: 0, motionEnabled: true, speeds: [])
+        XCTAssertNil(empty.average)
+        XCTAssertEqual(empty.bins.reduce(0, +), 0)
+        XCTAssertEqual(empty.fraction(in: 0), 0)
+    }
+
+    func testMotionToggleDoesNotChangeConfiguredTemperature() {
+        let universe = UniverseManager(particleCount: 0, bounds: CGSize(width: 100, height: 100), temperature: 300)
+        universe.setMotionEnabled(false)
+        XCTAssertFalse(universe.speedSnapshot().motionEnabled)
+        XCTAssertEqual(universe.temperature, 300)
+        XCTAssertEqual(universe.peakTemperature, 300)
+        universe.setMotionEnabled(true)
+        XCTAssertTrue(universe.motionEnabled)
+    }
 }
