@@ -158,4 +158,20 @@ final class FUTTOTests: XCTestCase {
         let old = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400)
         XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(old)).temperatureTrace)
     }
+
+    func testPhaseLessonDiagramsAndQuestions() {
+        for arrangement in ParticleArrangement.allCases {
+            XCTAssertEqual(arrangement.positions.count, 12)
+            XCTAssertTrue(arrangement.positions.allSatisfy { point in
+                (0...1).contains(point.x) && (0...1).contains(point.y)
+            })
+        }
+        XCTAssertEqual(Set(PhaseQuestion.all.map(\.id)).count, PhaseQuestion.all.count)
+        for question in PhaseQuestion.all {
+            XCTAssertTrue(question.choices.indices.contains(question.answer))
+            XCTAssertTrue(question.isCorrect(question.answer))
+            XCTAssertFalse(question.isCorrect(-1))
+            XCTAssertEqual(question.choices.indices.filter { question.isCorrect($0) }.count, 1)
+        }
+    }
 }

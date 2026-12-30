@@ -12,13 +12,14 @@ struct SimulationView: View {
     @State private var showLesson = false
     @State private var showObservation = false
     @State private var showDistribution = false
+    @State private var showPhaseLesson = false
     @State private var currentDistribution: SpeedSnapshot?
     @State private var previousDistribution: SpeedSnapshot?
     @State private var observationNote = ""
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -88,6 +89,7 @@ struct SimulationView: View {
                             currentDistribution = universe.speedSnapshot()
                             showDistribution = true
                         }
+                        Button("相の学習", systemImage: "circle.grid.3x3.fill") { showPhaseLesson = true }
                     }
                     .font(.caption)
                     .buttonStyle(.bordered)
@@ -137,6 +139,7 @@ struct SimulationView: View {
                     SpeedDistributionView(current: currentDistribution, previous: previousDistribution)
                 }
             }
+            .sheet(isPresented: $showPhaseLesson) { PhaseLessonView() }
             .onChange(of: simulationPaused) { _, isPaused in
                 if isPaused { universe.stop() } else { universe.start() }
             }
