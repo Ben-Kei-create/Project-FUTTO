@@ -7,6 +7,7 @@ struct ExperimentRecordsView: View {
     @State private var query = ""
     @State private var firstID: UUID?
     @State private var secondID: UUID?
+    @State private var traceRecord: ExperimentRecord?
 
     private var stageNames: [Int: String] {
         Dictionary(stages.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -49,11 +50,26 @@ struct ExperimentRecordsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(isSelected(record.id) ? .isSelected : [])
+                            if record.temperatureTrace != nil {
+                                Button("設定温度の推移を見る") { traceRecord = record }
+                                    .font(.caption)
+                            }
                         }
                     }
                 }
             }
             .navigationTitle("実験記録")
+            .sheet(item: $traceRecord) { record in
+                if let trace = record.temperatureTrace {
+                    NavigationStack {
+                        ScrollView { TemperatureTraceView(trace: trace).padding() }
+                            .navigationTitle("設定温度の推移")
+                            .toolbar { ToolbarItem(placement: .confirmationAction) {
+                                Button("閉じる") { traceRecord = nil }
+                            }}
+                    }
+                }
+            }
             .searchable(text: $query, prompt: "ステージ名・番号")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } } }
         }

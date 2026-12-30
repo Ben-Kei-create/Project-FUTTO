@@ -36,6 +36,9 @@ struct ResultOverlayView: View {
                         Text("最高設定温度： " + ModelTemperature.formatted(peak) + " K")
                             .font(.caption)
                     }
+                    if let trace = record.temperatureTrace {
+                        TemperatureTraceView(trace: trace).padding(.horizontal)
+                    }
                     if let note = record.observationNote {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("観察メモ").font(.headline)

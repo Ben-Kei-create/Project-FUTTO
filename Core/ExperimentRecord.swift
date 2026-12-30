@@ -11,9 +11,10 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
     /// Nil for records created before tracking the full experiment.
     let peakTemperature: Double?
     let observationNote: String?
+    let temperatureTrace: TemperatureTrace?
 
     init(stageID: Int, initialTemperature: Double, finalTemperature: Double,
-         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil) {
+         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil, temperatureTrace: TemperatureTrace? = nil) {
         self.stageID = stageID
         self.initialTemperature = initialTemperature
         self.finalTemperature = finalTemperature
@@ -22,6 +23,7 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         self.speedPrediction = speedPrediction
         self.peakTemperature = peakTemperature
         self.observationNote = Self.normalizedNote(observationNote)
+        self.temperatureTrace = temperatureTrace
     }
 
     var isValid: Bool {
@@ -29,7 +31,8 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         ModelTemperature.isValid(initialTemperature) &&
         ModelTemperature.isValid(finalTemperature) &&
         date.timeIntervalSinceReferenceDate.isFinite &&
-        validPeak && (observationNote?.count ?? 0) <= Self.noteLimit
+        validPeak && (observationNote?.count ?? 0) <= Self.noteLimit &&
+        (temperatureTrace?.isValid(initial: initialTemperature, final: finalTemperature, peak: peakTemperature) ?? true)
     }
 
     static let noteLimit = 200

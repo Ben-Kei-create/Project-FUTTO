@@ -136,4 +136,26 @@ final class FUTTOTests: XCTestCase {
         universe.setMotionEnabled(true)
         XCTAssertTrue(universe.motionEnabled)
     }
+
+    func testTemperatureTracePreservesEndpointsAndBounds() throws {
+        var trace = TemperatureTrace(initialTemperature: 300)
+        for i in 1...140 { trace.append(seconds: Double(i), kelvin: 300 + Double(i)) }
+        trace.append(seconds: 141, kelvin: 400)
+        XCTAssertEqual(trace.samples.count, 120)
+        XCTAssertEqual(trace.samples.first, TemperatureSample(seconds: 0, kelvin: 300))
+        XCTAssertEqual(trace.samples.last, TemperatureSample(seconds: 141, kelvin: 400))
+        XCTAssertTrue(trace.truncated)
+        trace.append(seconds: 140, kelvin: 100)
+        trace.append(seconds: 142, kelvin: .nan)
+        XCTAssertEqual(trace.samples.last?.kelvin, 400)
+        XCTAssertTrue(trace.isValid(initial: 300, final: 400, peak: 440))
+        XCTAssertFalse(trace.isValid(initial: 0, final: 400, peak: 440))
+        XCTAssertFalse(trace.isValid(initial: 300, final: 400, peak: 410))
+        let record = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400,
+                                      peakTemperature: 440, temperatureTrace: trace)
+        XCTAssertEqual(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(record)), record)
+        XCTAssertTrue(record.isValid)
+        let old = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400)
+        XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(old)).temperatureTrace)
+    }
 }

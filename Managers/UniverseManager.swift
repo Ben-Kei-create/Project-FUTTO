@@ -64,6 +64,8 @@ final class UniverseManager {
     private var lastUpdateTime: TimeInterval = 0
     private var isRunning = false
     private(set) var motionEnabled = true
+    private let experimentStart = ProcessInfo.processInfo.systemUptime
+    private var temperatureTrace: TemperatureTrace
     
     /// ハプティックフィードバックエンジン
     let hapticEngine = HapticEngine()
@@ -83,6 +85,7 @@ final class UniverseManager {
         let initialTemperature = temperature.isFinite ? min(max(temperature, 0), ModelTemperature.maximum) : 0
         self.temperature = initialTemperature
         self.peakTemperature = initialTemperature
+        self.temperatureTrace = TemperatureTrace(initialTemperature: Double(initialTemperature))
         self.particles = []
         
         // 粒子を初期配置
@@ -260,10 +263,19 @@ final class UniverseManager {
     /// 温度を直接設定
     func setTemperature(_ newTemperature: Float) {
         guard newTemperature.isFinite else { return }
-        temperature = min(max(0, newTemperature), ModelTemperature.maximum)
+        let bounded = min(max(0, newTemperature), ModelTemperature.maximum)
+        guard bounded != temperature else { return }
+        temperature = bounded
         peakTemperature = max(peakTemperature, temperature)
+        temperatureTrace.append(seconds: ProcessInfo.processInfo.systemUptime - experimentStart, kelvin: Double(temperature))
     }
     
+    func completedTemperatureTrace() -> TemperatureTrace {
+        var copy = temperatureTrace
+        copy.append(seconds: ProcessInfo.processInfo.systemUptime - experimentStart, kelvin: Double(temperature))
+        return copy
+    }
+
     /// Disables only additional tilt acceleration, not the existing velocities.
     func setMotionEnabled(_ enabled: Bool) {
         guard motionEnabled != enabled else { return }
