@@ -90,7 +90,7 @@ struct SettingsView: View {
                     PersistenceManager.shared.resetProgress()
                 }
             } message: {
-                Text("全てのステージの進捗がリセットされます。この操作は取り消せません。")
+                Text("全てのステージの進捗と実験記録が削除されます。この操作は取り消せません。")
             }
         }
     }

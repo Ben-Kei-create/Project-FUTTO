@@ -21,15 +21,19 @@ final class AppState {
     
     // MARK: - Progression
     
-    /// クリア済みのステージIDセット
-    var clearedStageIds: Set<Int> = []
+    /// 直近の実験と永続化された進捗
+    var lastRecord: ExperimentRecord?
+    var records: [ExperimentRecord] = PersistenceManager.shared.records
+    var unlockedStageIndex = PersistenceManager.shared.unlockedStageIndex
     
     // MARK: - Actions
     
     /// シミュレーションを開始する
     func startSimulation(for stage: TemperatureStage) {
         // ロックされていたら開始しない（UI側でも制御するが念のため）
-        if PersistenceManager.shared.isLocked(stageIndex: stage.id) && !isDebugMode { return }
+        guard case .map = currentScreen, (0..<100).contains(stage.id),
+              ModelTemperature.isValid(Double(stage.temperature)),
+              !PersistenceManager.shared.isLocked(stageIndex: stage.id) || isDebugMode else { return }
         
         // 画面遷移
         withAnimation {
@@ -39,12 +43,15 @@ final class AppState {
     
     /// 実験終了（リザルトへ）
     func finishSimulation(finalTemp: Double) {
-        guard case .simulation(let stage) = currentScreen, finalTemp.isFinite, finalTemp >= 0 else { return }
-        self.lastReachedTemp = finalTemp
+        guard case .simulation(let stage) = currentScreen, ModelTemperature.isValid(finalTemp) else { return }
+        let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp)
         if !isDebugMode {
-            clearedStageIds.insert(stage.id)
-            PersistenceManager.shared.saveResult(temp: finalTemp, completedStage: stage.id)
+            let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0
+            guard PersistenceManager.shared.saveResult(record, lastStageID: lastID) else { return }
+            refreshProgress()
         }
+        lastRecord = record
+        self.lastReachedTemp = finalTemp
         withAnimation {
             self.currentScreen = .result
         }
@@ -60,6 +67,8 @@ final class AppState {
     /// デバッグモード（全ステージ解放など）
     var isDebugMode: Bool = false
     
-    // MARK: - Persistence (Future Work)
-    // UserDefaultsなどへの保存は後ほど実装
+    func refreshProgress() {
+        records = PersistenceManager.shared.records
+        unlockedStageIndex = PersistenceManager.shared.unlockedStageIndex
+    }
 }

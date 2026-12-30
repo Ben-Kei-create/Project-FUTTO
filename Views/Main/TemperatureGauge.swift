@@ -10,7 +10,7 @@ struct TemperatureGauge: View {
     @State private var isDragging = false
     
     /// 最大表示温度
-    private let maxDisplayTemp: Float = 15000
+    private let maxDisplayTemp = ModelTemperature.sliderMaximum
     
     /// 温度の正規化値（0-1）
     private var normalizedTemperature: CGFloat {
@@ -25,6 +25,11 @@ struct TemperatureGauge: View {
             // ゲージ本体
             gaugeBar
             
+            if universe.temperature > maxDisplayTemp {
+                Text("ゲージ上限 15,000 K。操作すると範囲内に戻ります。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
             // 相状態表示
             phaseLabel
             
@@ -49,6 +54,8 @@ struct TemperatureGauge: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(formattedTemperature)
                 .font(.system(size: 36, weight: .ultraLight, design: .monospaced))
+                .minimumScaleFactor(0.45)
+                .lineLimit(1)
                 .foregroundStyle(temperatureColor)
             
             Text("K")
@@ -99,7 +106,16 @@ struct TemperatureGauge: View {
                     }
             )
         }
-        .frame(height: 16)
+        .frame(height: 28)
+        .accessibilityLabel("設定温度")
+        .accessibilityValue(ModelTemperature.formatted(Double(universe.temperature)) + " K")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: universe.heat(by: 10)
+            case .decrement: universe.cool(by: 10)
+            @unknown default: break
+            }
+        }
     }
     
     /// 相状態ラベル
@@ -132,13 +148,7 @@ struct TemperatureGauge: View {
     
     /// フォーマットされた温度文字列
     private var formattedTemperature: String {
-        if universe.temperature < 1000 {
-            return String(format: "%.0f", universe.temperature)
-        } else if universe.temperature < 1e6 {
-            return String(format: "%.1fk", universe.temperature / 1000)
-        } else {
-            return String(format: "%.3e", universe.temperature)
-        }
+        ModelTemperature.formatted(Double(universe.temperature))
     }
     
     /// 温度に応じた色

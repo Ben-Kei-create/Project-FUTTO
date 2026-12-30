@@ -24,6 +24,7 @@ struct DuolingoMapView: View {
     
     @Environment(AppState.self) private var appState
     @State private var showSettings = false
+    @State private var showRecords = false
     @State private var showTutorial = false
     @AppStorage("hasSeenTutorial") private var hasSeenTutorial = false
     
@@ -62,6 +63,11 @@ struct DuolingoMapView: View {
             .environment(appState) // StagePathViewへ渡す
             VStack {
                 HStack {
+                    Button { showRecords = true } label: {
+                        Label("実験記録", systemImage: "list.bullet.clipboard")
+                            .padding(10)
+                            .background(.regularMaterial, in: Capsule())
+                    }
                     Spacer()
                     Button { showSettings = true } label: {
                         Label("設定", systemImage: "gearshape")
@@ -75,8 +81,10 @@ struct DuolingoMapView: View {
         }
         .onAppear { if !hasSeenTutorial { showTutorial = true } }
         .sheet(isPresented: $showSettings, onDismiss: {
+            appState.refreshProgress()
             if !hasSeenTutorial { showTutorial = true }
         }) { SettingsView() }
+        .sheet(isPresented: $showRecords) { ExperimentRecordsView(stages: stages, records: appState.records) }
         .fullScreenCover(isPresented: $showTutorial) {
             TutorialView(isPresented: $showTutorial)
         }
@@ -142,7 +150,7 @@ struct StagePathView: View {
         if appState.isDebugMode { return false }
         
         // PersistenceManagerに問い合わせ
-        return PersistenceManager.shared.isLocked(stageIndex: stage.id)
+        return stage.id > appState.unlockedStageIndex
     }
 }
 

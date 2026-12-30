@@ -1,40 +1,50 @@
 import Foundation
 import SwiftUI
 
-/// データの永続化を管理するクラス
-/// 最高到達温度とステージのアンロック状況を保存
+/// Preserves legacy progress keys and stores the last 100 valid experiments.
 final class PersistenceManager {
     static let shared = PersistenceManager()
-    
-    // MARK: - Properties
-    
-    /// 過去の最高到達温度
-    @AppStorage("highestTemp") var highestTemp: Double = 0.0
-    
-    /// アンロック済みの最大ステージインデックス
-    /// 0: 絶対零度のみ
-    /// 1: 固体まで
-    /// ...
-    @AppStorage("unlockedStageIndex") var unlockedStageIndex: Int = 0
-    
-    // MARK: - Actions
-    
-    /// クリアしたステージの次を開放する。温度とステージ順は別物。
-    func saveResult(temp: Double, completedStage: Int) {
-        guard temp.isFinite, temp >= 0, completedStage >= 0,
-              completedStage <= unlockedStageIndex else { return }
-        highestTemp = max(highestTemp, temp)
-        let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0
-        unlockedStageIndex = max(unlockedStageIndex, min(completedStage + 1, lastID))
+    private let defaults: UserDefaults
+    private let recordKey = "experimentRecords.v1"
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    var highestTemp: Double {
+        let value = defaults.double(forKey: "highestTemp")
+        return ModelTemperature.isValid(value) ? value : 0
+    }
+
+    var unlockedStageIndex: Int {
+        min(max(0, defaults.integer(forKey: "unlockedStageIndex")), 99)
+    }
+
+    var records: [ExperimentRecord] {
+        guard let data = defaults.data(forKey: recordKey),
+              let decoded = try? JSONDecoder().decode([ExperimentRecord].self, from: data) else { return [] }
+        return ExperimentRecord.sanitized(decoded)
+    }
+
+    @discardableResult
+    func saveResult(_ record: ExperimentRecord, lastStageID: Int) -> Bool {
+        guard record.isValid, (0..<100).contains(lastStageID),
+              record.stageID <= lastStageID, record.stageID <= unlockedStageIndex,
+              !records.contains(where: { $0.id == record.id }),
+              let encoded = try? JSONEncoder().encode(ExperimentRecord.sanitized(records + [record])) else { return false }
+        defaults.set(encoded, forKey: recordKey)
+        defaults.set(max(highestTemp, record.finalTemperature, record.initialTemperature), forKey: "highestTemp")
+        defaults.set(min(lastStageID, max(unlockedStageIndex, record.stageID + 1)), forKey: "unlockedStageIndex")
+        return true
     }
 
     func resetProgress() {
-        highestTemp = 0
-        unlockedStageIndex = 0
+        defaults.removeObject(forKey: "highestTemp")
+        defaults.removeObject(forKey: "unlockedStageIndex")
+        defaults.removeObject(forKey: recordKey)
     }
 
-    /// ステージがロックされているか判定
     func isLocked(stageIndex: Int) -> Bool {
-        return stageIndex > unlockedStageIndex
+        !(0..<100).contains(stageIndex) || stageIndex > unlockedStageIndex
     }
 }

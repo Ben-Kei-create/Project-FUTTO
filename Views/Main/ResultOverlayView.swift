@@ -18,9 +18,20 @@ struct ResultOverlayView: View {
                 Spacer()
                 
                 // 到達温度
-                Text(appState.lastReachedTemp < 1e6 ? String(format: "%.1f K", appState.lastReachedTemp) : String(format: "%.3e K", appState.lastReachedTemp))
+                Text(ModelTemperature.formatted(appState.lastReachedTemp) + " K")
                     .font(.system(size: 60, weight: .thin, design: .serif))
                     .foregroundStyle(.white)
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
+                    .padding(.horizontal)
+
+                if let record = appState.lastRecord {
+                    Text("設定温度： " + ModelTemperature.formatted(record.initialTemperature) + " → " + ModelTemperature.formatted(record.finalTemperature) + " K")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
                 
                 // 区切り線
                 Rectangle()

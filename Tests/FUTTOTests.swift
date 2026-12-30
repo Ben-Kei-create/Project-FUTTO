@@ -25,4 +25,49 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(stages.map(\.id), Array(0..<100))
         XCTAssertTrue(stages.allSatisfy { $0.temperature.isFinite && $0.temperature >= 0 })
     }
+
+    func testRecordValidationAndBound() {
+        let bad = ExperimentRecord(stageID: -1, initialTemperature: 0, finalTemperature: 1)
+        XCTAssertFalse(bad.isValid)
+        XCTAssertFalse(ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: .infinity).isValid)
+        XCTAssertTrue(ModelTemperature.isValid(Double(ModelTemperature.maximum)))
+        XCTAssertFalse(ModelTemperature.isValid(Double(ModelTemperature.maximum) * 2))
+        XCTAssertEqual(ModelTemperature.formatted(0), "0")
+        XCTAssertTrue(ModelTemperature.formatted(1e-10).contains("e-10"))
+
+        let records = (0..<105).map {
+            ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 100,
+                             date: Date(timeIntervalSinceReferenceDate: Double($0)))
+        }
+        let limited = ExperimentRecord.sanitized(records + [records[104], bad])
+        XCTAssertEqual(limited.count, 100)
+        XCTAssertEqual(limited.first, records[104])
+        XCTAssertEqual(limited.last, records[5])
+    }
+
+    func testProgressMigrationRecordsAndReset() throws {
+        let suite = "FUTTOTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(1, forKey: "unlockedStageIndex")
+        defaults.set(200.0, forKey: "highestTemp")
+        let store = PersistenceManager(defaults: defaults)
+        XCTAssertEqual(store.unlockedStageIndex, 1)
+        let locked = ExperimentRecord(stageID: 4, initialTemperature: 10, finalTemperature: 500)
+        XCTAssertFalse(store.saveResult(locked, lastStageID: 99))
+        let completed = ExperimentRecord(stageID: 1, initialTemperature: 270, finalTemperature: 300)
+        XCTAssertTrue(store.saveResult(completed, lastStageID: 99))
+        XCTAssertFalse(store.saveResult(completed, lastStageID: 99))
+        XCTAssertEqual(store.highestTemp, 300)
+        XCTAssertEqual(store.unlockedStageIndex, 2)
+        XCTAssertEqual(PersistenceManager(defaults: defaults).records, [completed])
+        store.resetProgress()
+        XCTAssertEqual(store.unlockedStageIndex, 0)
+        XCTAssertEqual(store.highestTemp, 0)
+        XCTAssertTrue(store.records.isEmpty)
+        defaults.set(1000, forKey: "unlockedStageIndex")
+        XCTAssertEqual(store.unlockedStageIndex, 99)
+        defaults.set(Data("broken".utf8), forKey: "experimentRecords.v1")
+        XCTAssertTrue(store.records.isEmpty)
+    }
 }

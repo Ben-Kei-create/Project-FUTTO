@@ -111,11 +111,11 @@
         {
             "id": 12,
             "name": "冷凍庫の底",
-            "temperature": 233,
+            "temperature": 255.15,
             "description": "家庭用冷凍庫の温度",
             "phase": "solid",
             "commentary": "アイスクリームが永遠を夢見る場所",
-            "scientificFact": "一般的な冷凍庫の温度は-40°C(233K)程度です"
+            "scientificFact": "家庭用冷凍庫では約−18 °C（255.15 K）が代表的な設定温度です。"
         },
         {
             "id": 13,
@@ -165,11 +165,11 @@
         {
             "id": 18,
             "name": "深海の静寂",
-            "temperature": 280,
+            "temperature": 276.15,
             "description": "太陽の光が届かない世界",
             "phase": "liquid",
             "commentary": "水圧に耐え、暗闇に生きる",
-            "scientificFact": "深海の水温は約2-4°C(275-277K)です"
+            "scientificFact": "深海の水温は海域や深さにより異なりますが、約2〜4 °Cの水も見られます。"
         },
         {
             "id": 19,
@@ -192,11 +192,11 @@
         {
             "id": 21,
             "name": "室温の標準",
-            "temperature": 293,
+            "temperature": 293.15,
             "description": "実験室の基準温度",
             "phase": "liquid",
             "commentary": "20°C。科学者たちの約束事",
-            "scientificFact": "標準室温は20°C(293K)と定義されます"
+            "scientificFact": "20 °C（293.15 K）は室温の参考値の一つです。分野や規格により基準は異なります。"
         },
         {
             "id": 22,
@@ -219,29 +219,29 @@
         {
             "id": 24,
             "name": "夏日の始まり",
-            "temperature": 298,
+            "temperature": 298.15,
             "description": "暑さを感じ始める境界",
             "phase": "liquid",
             "commentary": "25°C。Tシャツ一枚の季節",
-            "scientificFact": "気象庁は25°C以上を夏日と定義します"
+            "scientificFact": "気象庁では日最高気温が25 °C以上の日を夏日と呼びます。"
         },
         {
             "id": 25,
             "name": "真夏日",
-            "temperature": 303,
+            "temperature": 303.15,
             "description": "本格的な暑さ",
             "phase": "liquid",
             "commentary": "30°C。汗が流れ始める",
-            "scientificFact": "30°C以上を真夏日と呼びます"
+            "scientificFact": "気象庁では日最高気温が30 °C以上の日を真夏日と呼びます。"
         },
         {
             "id": 26,
             "name": "猛暑日",
-            "temperature": 308,
+            "temperature": 308.15,
             "description": "危険な暑さ",
             "phase": "liquid",
             "commentary": "35°C。熱中症に注意",
-            "scientificFact": "35°C以上を猛暑日と呼びます"
+            "scientificFact": "気象庁では日最高気温が35 °C以上の日を猛暑日と呼びます。"
         },
         {
             "id": 27,
@@ -258,17 +258,17 @@
             "temperature": 323,
             "description": "灼熱の大地",
             "phase": "liquid",
-            "commentary": "50°C。地面で目玉焼きが焼ける",
-            "scientificFact": "サハラ砂漠の最高気温は58°C(331K)です"
+            "commentary": "50 °C。灼熱の大地",
+            "scientificFact": "砂漠の気温と地表面温度は異なり、場所や時期によって大きく変わります。"
         },
         {
             "id": 29,
             "name": "タンパク質の変性",
             "temperature": 333,
-            "description": "生命が壊れ始める温度",
+            "description": "タンパク質の構造が変化する例",
             "phase": "liquid",
             "commentary": "60°C。卵が固まり始める",
-            "scientificFact": "多くのタンパク質は60°C以上で変性します"
+            "scientificFact": "タンパク質の変性温度は種類や環境によって異なります。加熱で構造が変わることがあります。"
         },
         {
             "id": 30,
@@ -283,10 +283,10 @@
             "id": 31,
             "name": "殺菌の温度",
             "temperature": 353,
-            "description": "細菌が死滅する境界",
+            "description": "加熱による微生物への影響",
             "phase": "liquid",
-            "commentary": "80°C。生命の終わりと安全の始まり",
-            "scientificFact": "80°C以上で多くの細菌が死滅します"
+            "commentary": "温度だけで判断しない",
+            "scientificFact": "殺菌効果は温度だけでなく時間や微生物の種類にも依存します。設定温度のみで安全性は判断できません。"
         },
         {
             "id": 32,
@@ -295,7 +295,7 @@
             "description": "水が騒ぎ始める",
             "phase": "liquid",
             "commentary": "90°C。もうすぐ、もうすぐ",
-            "scientificFact": "90°C付近で水中に気泡が発生し始めます"
+            "scientificFact": "加熱中の水には溶けていた気体が出て小さな泡が生じることがあります。これは必ずしも沸騰ではありません。"
         },
         {
             "id": 33,
@@ -470,12 +470,12 @@
         },
         {
             "id": 52,
-            "name": "核融合の入り口",
+            "name": "電離した気体",
             "temperature": 100000,
-            "description": "水素が融合し始める",
+            "description": "高温プラズマのイメージ",
             "phase": "plasma",
-            "commentary": "99727°C。星が生まれる温度",
-            "scientificFact": "核融合には約1000万K以上が必要ですが、100000Kで反応が始まります"
+            "commentary": "電子とイオンの世界",
+            "scientificFact": "高温の気体では電離が起こり得ます。核融合が始まる温度を表したものではありません。"
         },
         {
             "id": 53,
@@ -493,7 +493,7 @@
             "description": "人工太陽の心臓",
             "phase": "plasma",
             "commentary": "9999727°C。人類の夢",
-            "scientificFact": "核融合炉は約1000万K以上が必要です"
+            "scientificFact": "核融合の条件は反応の種類や密度などに依存し、単一の開始温度では決まりません。"
         },
         {
             "id": 55,
@@ -535,10 +535,10 @@
             "id": 59,
             "name": "プランク温度",
             "temperature": 1.41679e+32,
-            "description": "物理法則の限界",
+            "description": "量子重力が重要となる温度尺度",
             "phase": "plasma",
-            "commentary": "1.4×10³²K。これ以上は神の領域",
-            "scientificFact": "プランク温度は理論上の最高温度です"
+            "commentary": "既存の理論を超える領域",
+            "scientificFact": "プランク温度は約1.4×10³² Kという理論上の尺度です。絶対的な最高温度が実証されたわけではありません。"
         },
         {
             "id": 60,
@@ -668,12 +668,12 @@
         },
         {
             "id": 74,
-            "name": "星間空間",
+            "name": "宇宙背景放射の温度",
             "temperature": 3,
-            "description": "星と星の間",
+            "description": "宇宙を満たす放射",
             "phase": "absoluteZero",
-            "commentary": "ほぼ真空、ほぼ絶対零度",
-            "scientificFact": "星間空間の温度は約3K(-270°C)です"
+            "commentary": "静寂の放射",
+            "scientificFact": "宇宙マイクロ波背景放射の温度は約2.725 Kです。星間ガスや塵の温度とは異なります。"
         },
         {
             "id": 75,
@@ -681,17 +681,17 @@
             "temperature": 1e-06,
             "description": "量子力学の極限状態",
             "phase": "absoluteZero",
-            "commentary": "全ての原子が一つの量子状態に",
-            "scientificFact": "BECは約1マイクロK以下で形成されます"
+            "commentary": "多数の粒子が同じ量子状態を占める",
+            "scientificFact": "ボース＝アインシュタイン凝縮が起きる条件は粒子の種類と密度などによって異なります。"
         },
         {
             "id": 76,
-            "name": "人類が達成した最低温度",
+            "name": "ナノケルビンの研究",
             "temperature": 1e-10,
-            "description": "実験室の記録",
+            "description": "極低温の研究例",
             "phase": "absoluteZero",
-            "commentary": "0.1ナノK。絶対零度まであと一歩",
-            "scientificFact": "2003年にMITで0.45nKを達成しました"
+            "commentary": "0.1 nKのモデル設定",
+            "scientificFact": "極低温の研究では原子集団をナノケルビン程度まで冷却します。この値は世界記録の主張ではありません。"
         },
         {
             "id": 77,
@@ -741,11 +741,11 @@
         {
             "id": 82,
             "name": "PCRの温度",
-            "temperature": 345,
+            "temperature": 345.15,
             "description": "遺伝子増幅の技術",
             "phase": "liquid",
             "commentary": "72°C。生命科学の基礎技術",
-            "scientificFact": "PCRのアニーリング温度は約72°C(345K)です"
+            "scientificFact": "PCRでは72 °C付近を伸長反応に使う酵素があります。アニーリング温度はプライマー等に依存します。"
         },
         {
             "id": 83,
@@ -893,12 +893,12 @@
         },
         {
             "id": 99,
-            "name": "理論上の最高温度",
+            "name": "プランク温度の領域",
             "temperature": 1.41679e+32,
-            "description": "物理学の終わり",
+            "description": "量子重力の温度尺度",
             "phase": "plasma",
-            "commentary": "これ以上は存在しない。神の領域",
-            "scientificFact": "プランク温度(1.4×10³²K)が理論上の最高温度です"
+            "commentary": "モデルが示せない未知の領域",
+            "scientificFact": "プランク温度は約1.4×10³² Kです。この尺度での物理には未解明の問題があり、最高温度とは断定できません。"
         }
     ]
 }

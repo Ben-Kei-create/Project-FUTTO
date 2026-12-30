@@ -60,6 +60,18 @@ struct SimulationView: View {
                     
                     Spacer()
                     
+                    HStack {
+                        Text("開始 " + ModelTemperature.formatted(Double(stage.temperature)) + " K")
+                        Spacer()
+                        Button("−10 K") { universe.cool(by: 10) }
+                        Button("+10 K") { universe.heat(by: 10) }
+                        Button("戻す") { universe.setTemperature(stage.temperature) }
+                    }
+                    .font(.caption)
+                    .buttonStyle(.bordered)
+                    .padding(.horizontal)
+                    .foregroundStyle(.white)
+
                     // 温度ゲージ
                     TemperatureGauge(universe: universe)
                         .padding(.horizontal)

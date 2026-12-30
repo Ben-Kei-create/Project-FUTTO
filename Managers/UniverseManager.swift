@@ -74,7 +74,7 @@ final class UniverseManager {
     ///   - temperature: 初期温度（ケルビン）
     init(particleCount: Int = 100, bounds: CGSize, temperature: Float = 300) {
         self.bounds = SIMD2(Float(bounds.width), Float(bounds.height))
-        self.temperature = temperature
+        self.temperature = temperature.isFinite ? min(max(temperature, 0), ModelTemperature.maximum) : 0
         self.particles = []
         
         // 粒子を初期配置
@@ -88,6 +88,7 @@ final class UniverseManager {
         particles = []
         
         guard count > 0 else { return }
+        let count = min(count, 200)
         let cols = max(1, Int(sqrt(Float(count))))
         let rows = (count + cols - 1) / cols
         
@@ -138,7 +139,7 @@ final class UniverseManager {
         lastUpdateTime = currentTime
         
         // 絶対零度なら動かさない
-        guard temperature > 0.5, deltaTime > 0, bounds.x > 0, bounds.y > 0 else { return }
+        guard temperature > 0.5, deltaTime > 0, bounds.x.isFinite, bounds.y.isFinite, bounds.x > 0, bounds.y > 0 else { return }
         
         let dt = Float(deltaTime)
         
@@ -250,7 +251,7 @@ final class UniverseManager {
     /// 温度を直接設定
     func setTemperature(_ newTemperature: Float) {
         guard newTemperature.isFinite else { return }
-        temperature = max(0, newTemperature)
+        temperature = min(max(0, newTemperature), ModelTemperature.maximum)
     }
     
     func start() {

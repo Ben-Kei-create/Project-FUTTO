@@ -143,8 +143,8 @@ struct MolecularCanvas: View {
         )
         
         // 衝突直後は赤くフラッシュ
-        let timeSinceCollision = CACurrentMediaTime() - particle.lastCollisionTime
-        if timeSinceCollision < 0.1 {
+        let timeSinceCollision = Date().timeIntervalSinceReferenceDate - particle.lastCollisionTime
+        if timeSinceCollision >= 0 && timeSinceCollision < 0.1 {
             let flashIntensity = 1.0 - (timeSinceCollision / 0.1)
             context.fill(
                 Circle().path(in: particleRect),
