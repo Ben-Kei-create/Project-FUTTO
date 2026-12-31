@@ -35,7 +35,7 @@ enum PracticeScenario: String, CaseIterable, Identifiable {
         case .speed:
             return "授業ガイドを開こう。予想→300 Kと1200 Kの観察→考察→次に調べたい疑問の順で進めよう。"
         case .phase:
-            return "相の学習を開き、水の融点・沸点を参考に260 K、273.15 K、373.15 Kの演出を比較しよう。"
+            return "授業ガイドで予想し、260 K・300 K・380 Kのモデル演出を比較して実物の相との違いを考えよう。"
         case .distribution:
             return "傾きをOFFにして速度分布を開こう。温度を変えてもう一度開き、粒子のばらつき・平均を比べよう。"
         }

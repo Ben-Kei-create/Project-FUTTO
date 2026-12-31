@@ -14,6 +14,8 @@ struct SimulationView: View {
     @State private var showDistribution = false
     @State private var showPhaseLesson = false
     @State private var showGuidedSpeed = false
+    @State private var showGuidedPhase = false
+    @State private var guidedPhase = GuidedPhasePractice()
     @State private var guidedSpeed = GuidedSpeedPractice()
     @State private var currentDistribution: SpeedSnapshot?
     @State private var previousDistribution: SpeedSnapshot?
@@ -21,7 +23,7 @@ struct SimulationView: View {
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showGuidedPhase || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -88,6 +90,8 @@ struct SimulationView: View {
                         Spacer()
                         if appState.activePractice == .speed {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedSpeed = true }
+                        } else if appState.activePractice == .phase {
+                            Button("授業ガイド", systemImage: "lightbulb") { showGuidedPhase = true }
                         } else {
                             Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
                         }
@@ -159,6 +163,11 @@ struct SimulationView: View {
             .sheet(isPresented: $showGuidedSpeed) {
                 GuidedSpeedPracticeView(guide: $guidedSpeed, universe: universe) { prediction, note in
                     completedPrediction = prediction
+                    observationNote = note
+                }
+            }
+            .sheet(isPresented: $showGuidedPhase) {
+                GuidedPhasePracticeView(guide: $guidedPhase, universe: universe) { note in
                     observationNote = note
                 }
             }

@@ -215,4 +215,26 @@ final class FUTTOTests: XCTestCase {
         XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
         XCTAssertEqual(SpeedLesson.ratio, 2, accuracy: 0.0001)
     }
+
+    func testGuidedPhasePracticeRequiresOrderedConditionsAndReflection() {
+        var guide = GuidedPhasePractice()
+        XCTAssertFalse(guide.capture(temperature: 260, motionEnabled: false, displayedPhase: .solid))
+        guide.predict(temperatureAlone: true)
+        guide.prepare()
+        XCTAssertFalse(guide.capture(temperature: 300, motionEnabled: false, displayedPhase: .liquid))
+        XCTAssertFalse(guide.capture(temperature: 260, motionEnabled: true, displayedPhase: .solid))
+        XCTAssertTrue(guide.capture(temperature: 260, motionEnabled: false, displayedPhase: .solid))
+        XCTAssertFalse(guide.capture(temperature: 300, motionEnabled: false, displayedPhase: .liquid))
+        for index in 1..<3 {
+            guide.prepare()
+            let temp = GuidedPhasePractice.referenceTemperatures[index]
+            let phase = PhysicsEngine.detectPhase(temperature: temp)
+            XCTAssertTrue(guide.capture(temperature: temp, motionEnabled: false, displayedPhase: phase))
+        }
+        XCTAssertTrue(guide.completed)
+        XCTAssertNil(guide.reflectionNote)
+        guide.reflection = "画面は演出の切り替え"
+        guide.question = "圧力を変えると沸点は？"
+        XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
+    }
 }
