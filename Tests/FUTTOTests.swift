@@ -194,4 +194,25 @@ final class FUTTOTests: XCTestCase {
             XCTAssertEqual(state.currentScreen, .map)
         }
     }
+
+    func testGuidedSpeedPracticeRequiresControlledConditionsAndReflection() {
+        var guide = GuidedSpeedPractice()
+        let low = SpeedSnapshot(temperature: 300, motionEnabled: false, speeds: [5, 10])
+        let high = SpeedSnapshot(temperature: 1200, motionEnabled: false, speeds: [10, 20])
+        XCTAssertFalse(guide.capture(low, highTemperature: false))
+        guide.prediction = .quadruple
+        guide.prepareLow()
+        XCTAssertFalse(guide.capture(high, highTemperature: false))
+        XCTAssertFalse(guide.capture(SpeedSnapshot(temperature: 300, motionEnabled: true, speeds: [5,10]), highTemperature: false))
+        XCTAssertTrue(guide.capture(low, highTemperature: false))
+        guide.prepareHigh()
+        XCTAssertFalse(guide.capture(SpeedSnapshot(temperature: 1200, motionEnabled: false, speeds: [10]), highTemperature: true))
+        XCTAssertTrue(guide.capture(high, highTemperature: true))
+        XCTAssertTrue(guide.completed)
+        XCTAssertNil(guide.reflectionNote)
+        guide.reflection = "4倍ではなく約2倍"
+        guide.question = "質量を変えるとどうなる？"
+        XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
+        XCTAssertEqual(SpeedLesson.ratio, 2, accuracy: 0.0001)
+    }
 }

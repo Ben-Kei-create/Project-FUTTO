@@ -33,7 +33,7 @@ enum PracticeScenario: String, CaseIterable, Identifiable {
     var instruction: String {
         switch self {
         case .speed:
-            return "傾きをOFFにし、予想と観察から300 Kと1200 Kを試そう。速度の目安は何倍？"
+            return "授業ガイドを開こう。予想→300 Kと1200 Kの観察→考察→次に調べたい疑問の順で進めよう。"
         case .phase:
             return "相の学習を開き、水の融点・沸点を参考に260 K、273.15 K、373.15 Kの演出を比較しよう。"
         case .distribution:

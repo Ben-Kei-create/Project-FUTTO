@@ -13,13 +13,15 @@ struct SimulationView: View {
     @State private var showObservation = false
     @State private var showDistribution = false
     @State private var showPhaseLesson = false
+    @State private var showGuidedSpeed = false
+    @State private var guidedSpeed = GuidedSpeedPractice()
     @State private var currentDistribution: SpeedSnapshot?
     @State private var previousDistribution: SpeedSnapshot?
     @State private var observationNote = ""
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -84,7 +86,11 @@ struct SimulationView: View {
                     HStack {
                         Button(paused ? "再開" : "一時停止", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                         Spacer()
-                        Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
+                        if appState.activePractice == .speed {
+                            Button("授業ガイド", systemImage: "lightbulb") { showGuidedSpeed = true }
+                        } else {
+                            Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
+                        }
                         Button("観察メモ", systemImage: "note.text") { showObservation = true }
                     }
                     .font(.subheadline)
@@ -150,6 +156,12 @@ struct SimulationView: View {
                 }
             }
             .sheet(isPresented: $showPhaseLesson) { PhaseLessonView() }
+            .sheet(isPresented: $showGuidedSpeed) {
+                GuidedSpeedPracticeView(guide: $guidedSpeed, universe: universe) { prediction, note in
+                    completedPrediction = prediction
+                    observationNote = note
+                }
+            }
             .onChange(of: simulationPaused) { _, isPaused in
                 if isPaused { universe.stop() } else { universe.start() }
             }
