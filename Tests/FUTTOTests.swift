@@ -174,4 +174,24 @@ final class FUTTOTests: XCTestCase {
             XCTAssertEqual(question.choices.indices.filter { question.isCorrect($0) }.count, 1)
         }
     }
+
+    func testPracticeDoesNotModifyUnlockedStagesOrHistory() {
+        let state = AppState()
+        let oldProgress = PersistenceManager.shared.unlockedStageIndex
+        let oldRecords = PersistenceManager.shared.records
+        XCTAssertEqual(Set(PracticeScenario.allCases.map(\.id)).count, 3)
+        for scenario in PracticeScenario.allCases {
+            state.startPractice(scenario)
+            XCTAssertEqual(state.activePractice, scenario)
+            XCTAssertEqual(scenario.startingTemperature, scenario == .phase ? 260 : 300)
+            state.finishSimulation(finalTemp: Double(scenario.startingTemperature))
+            XCTAssertEqual(state.currentScreen, .result)
+            XCTAssertEqual(state.lastRecord?.initialTemperature, Double(scenario.startingTemperature))
+            XCTAssertEqual(PersistenceManager.shared.unlockedStageIndex, oldProgress)
+            XCTAssertEqual(PersistenceManager.shared.records, oldRecords)
+            state.backToMap()
+            XCTAssertNil(state.activePractice)
+            XCTAssertEqual(state.currentScreen, .map)
+        }
+    }
 }

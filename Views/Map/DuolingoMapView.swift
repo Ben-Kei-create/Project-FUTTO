@@ -25,6 +25,8 @@ struct DuolingoMapView: View {
     @Environment(AppState.self) private var appState
     @State private var showSettings = false
     @State private var showRecords = false
+    @State private var showPractice = false
+    @State private var selectedPractice: PracticeScenario?
     @State private var showTutorial = false
     @AppStorage("hasSeenTutorial") private var hasSeenTutorial = false
     
@@ -50,7 +52,7 @@ struct DuolingoMapView: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
                     // 上部の余白
-                    Color.clear.frame(height: 50)
+                    Color.clear.frame(height: 100)
                     
                     // ステージリストを逆順（下から上へ昇るため）にして描画
                     StagePathView(stages: stages)
@@ -75,6 +77,12 @@ struct DuolingoMapView: View {
                             .background(.regularMaterial, in: Capsule())
                     }
                 }
+                Button { showPractice = true } label: {
+                    Label("自由実験", systemImage: "flask")
+                        .font(.headline)
+                        .padding(12)
+                        .background(.regularMaterial, in: Capsule())
+                }
                 Spacer()
             }
             .padding()
@@ -85,6 +93,14 @@ struct DuolingoMapView: View {
             if !hasSeenTutorial { showTutorial = true }
         }) { SettingsView() }
         .sheet(isPresented: $showRecords) { ExperimentRecordsView(stages: stages, records: appState.records) }
+        .sheet(isPresented: $showPractice, onDismiss: {
+            if let selectedPractice {
+                appState.startPractice(selectedPractice)
+                self.selectedPractice = nil
+            }
+        }) {
+            PracticeScenarioView { selectedPractice = $0 }
+        }
         .fullScreenCover(isPresented: $showTutorial) {
             TutorialView(isPresented: $showTutorial)
         }

@@ -18,6 +18,11 @@ struct ResultOverlayView: View {
             VStack(spacing: 20) {
                 Spacer()
                 
+                if appState.activePractice != nil {
+                    Text("自由実験の結果（保存されません）")
+                        .font(.headline)
+                        .padding(.horizontal)
+                }
                 // 到達温度
                 Text(ModelTemperature.formatted(appState.lastReachedTemp) + " K")
                     .font(.system(size: 60, weight: .thin, design: .serif))

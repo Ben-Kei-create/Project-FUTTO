@@ -23,6 +23,7 @@ final class AppState {
     
     /// 直近の実験と永続化された進捗
     var lastRecord: ExperimentRecord?
+    private(set) var activePractice: PracticeScenario?
     var records: [ExperimentRecord] = PersistenceManager.shared.records
     var unlockedStageIndex = PersistenceManager.shared.unlockedStageIndex
     
@@ -35,18 +36,30 @@ final class AppState {
               ModelTemperature.isValid(Double(stage.temperature)),
               !PersistenceManager.shared.isLocked(stageIndex: stage.id) || isDebugMode else { return }
         
+        activePractice = nil
         // 画面遷移
         withAnimation {
             currentScreen = .simulation(stage: stage)
         }
     }
     
+    /// Practice is intentionally separate from progression and history.
+    func startPractice(_ scenario: PracticeScenario) {
+        guard case .map = currentScreen else { return }
+        activePractice = scenario
+        let stage = TemperatureStage(id: scenario.anchorID, name: scenario.title,
+                                     temperature: scenario.startingTemperature,
+                                     description: scenario.instruction, color: .cyan,
+                                     commentary: scenario.instruction, scientificFact: scenario.limitation)
+        withAnimation { currentScreen = .simulation(stage: stage) }
+    }
+
     /// 実験終了（リザルトへ）
     func finishSimulation(finalTemp: Double, speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil, temperatureTrace: TemperatureTrace? = nil) {
         guard case .simulation(let stage) = currentScreen, ModelTemperature.isValid(finalTemp) else { return }
         let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp, speedPrediction: speedPrediction, peakTemperature: peakTemperature, observationNote: observationNote, temperatureTrace: temperatureTrace)
         guard record.isValid else { return }
-        if !isDebugMode {
+        if !isDebugMode && activePractice == nil {
             let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0
             guard PersistenceManager.shared.saveResult(record, lastStageID: lastID) else { return }
             refreshProgress()
@@ -62,6 +75,7 @@ final class AppState {
     func backToMap() {
         withAnimation {
             currentScreen = .map
+            activePractice = nil
         }
     }
     

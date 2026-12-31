@@ -69,6 +69,16 @@ struct SimulationView: View {
                     }
                     .padding()
                     
+                    if let scenario = appState.activePractice {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("自由実験（記録なし）").font(.caption.bold())
+                            Text(scenario.instruction).font(.caption)
+                        }
+                        .padding(10)
+                        .foregroundStyle(.white)
+                        .background(Color.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                        .padding(.horizontal)
+                    }
                     Spacer()
                     
                     HStack {
