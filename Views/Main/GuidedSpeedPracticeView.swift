@@ -18,6 +18,7 @@ struct GuidedSpeedPracticeView: View {
                         ForEach(SpeedPrediction.allCases) { option in
                             Button(option.title) { guide.prediction = option }
                                 .buttonStyle(.bordered)
+                                .accessibilityIdentifier("speed.predict." + option.rawValue)
                         }
                     } else if guide.low == nil {
                         Text("② 300 Kを観察する").font(.headline)
@@ -29,11 +30,13 @@ struct GuidedSpeedPracticeView: View {
                             guide.prepareLow()
                             dismiss()
                         }.buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("speed.prepare.low")
                         Button("現在の300 Kの速さを記録") {
                             guide.capture(universe.speedSnapshot(), highTemperature: false)
                         }
                         .buttonStyle(.bordered)
                         .disabled(!guide.canCapture(universe.speedSnapshot(), highTemperature: false))
+                        .accessibilityIdentifier("speed.capture.low")
                         Text("条件をセットして実験画面で動きを観察し、授業ガイドをもう一度開いて記録しましょう。")
                             .font(.caption)
                     } else if guide.high == nil {
@@ -45,15 +48,18 @@ struct GuidedSpeedPracticeView: View {
                             guide.prepareHigh()
                             dismiss()
                         }.buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("speed.prepare.high")
                         Button("現在の1200 Kの速さを記録") {
                             guide.capture(universe.speedSnapshot(), highTemperature: true)
                         }
                         .buttonStyle(.bordered)
                         .disabled(!guide.canCapture(universe.speedSnapshot(), highTemperature: true))
+                        .accessibilityIdentifier("speed.capture.high")
                         Text("粒子数・傾き・設定温度が条件と一致すると記録できます。")
                             .font(.caption)
                     } else if let low = guide.low, let high = guide.high, let prediction = guide.prediction {
                         Text("④ 結果と考察").font(.headline)
+                            .accessibilityIdentifier("speed.comparison")
                         observationCard(low)
                         observationCard(high)
                         Text("あなたの予想：" + prediction.title)

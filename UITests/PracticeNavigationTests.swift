@@ -25,6 +25,7 @@ final class PracticeNavigationTests: XCTestCase {
 
         let entry = app.buttons["map.practice"]
         XCTAssertTrue(entry.waitForExistence(timeout: 20))
+        attachScreenshot("map-" + scenario)
         entry.tap()
 
         let start = app.buttons["practice.start." + scenario]
@@ -35,13 +36,17 @@ final class PracticeNavigationTests: XCTestCase {
         }
         XCTAssertTrue(start.waitForExistence(timeout: 10))
         XCTAssertTrue(start.isHittable)
+        attachScreenshot("selection-" + scenario)
         start.tap()
 
         XCTAssertTrue(app.staticTexts["simulation.practiceBanner"].waitForExistence(timeout: 20))
+        attachScreenshot("simulation-" + scenario)
         let guide = app.buttons["simulation.guide"]
         XCTAssertTrue(guide.waitForExistence(timeout: 10))
         guide.tap()
         XCTAssertTrue(app.staticTexts["guide." + scenario].waitForExistence(timeout: 15))
+        attachScreenshot("guide-" + scenario)
+        if scenario == "speed" { verifySpeedObservationSequence(app) }
         let close = app.buttons["guide.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 10))
         close.tap()
@@ -51,6 +56,7 @@ final class PracticeNavigationTests: XCTestCase {
         finish.tap()
         XCTAssertTrue(app.staticTexts["result.practiceBanner"].waitForExistence(timeout: 15))
 
+        attachScreenshot("result-" + scenario)
         let back = app.buttons["result.back"]
         for _ in 0..<4 {
             if back.exists && back.isHittable { break }
@@ -60,5 +66,50 @@ final class PracticeNavigationTests: XCTestCase {
         XCTAssertTrue(back.isHittable)
         back.tap()
         XCTAssertTrue(entry.waitForExistence(timeout: 15))
+    }
+
+    private func verifySpeedObservationSequence(_ app: XCUIApplication) {
+        let prediction = app.buttons["speed.predict.quadruple"]
+        tapVisible(prediction, in: app)
+        let lowCapture = app.buttons["speed.capture.low"]
+        XCTAssertTrue(lowCapture.waitForExistence(timeout: 10))
+        XCTAssertFalse(lowCapture.isEnabled)
+        tapVisible(app.buttons["speed.prepare.low"], in: app)
+
+        let guide = app.buttons["simulation.guide"]
+        XCTAssertTrue(guide.waitForExistence(timeout: 15))
+        tapVisible(guide, in: app)
+        XCTAssertTrue(lowCapture.waitForExistence(timeout: 15))
+        XCTAssertTrue(lowCapture.isEnabled)
+        tapVisible(lowCapture, in: app)
+        let highCapture = app.buttons["speed.capture.high"]
+        XCTAssertTrue(highCapture.waitForExistence(timeout: 10))
+        XCTAssertFalse(highCapture.isEnabled)
+        tapVisible(app.buttons["speed.prepare.high"], in: app)
+
+        XCTAssertTrue(guide.waitForExistence(timeout: 15))
+        tapVisible(guide, in: app)
+        XCTAssertTrue(highCapture.waitForExistence(timeout: 15))
+        XCTAssertTrue(highCapture.isEnabled)
+        tapVisible(highCapture, in: app)
+        XCTAssertTrue(app.staticTexts["speed.comparison"].waitForExistence(timeout: 15))
+        attachScreenshot("speed-comparison")
+    }
+
+    private func tapVisible(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 15))
+        for _ in 0..<4 {
+            if element.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+        element.tap()
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

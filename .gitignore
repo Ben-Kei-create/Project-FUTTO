@@ -12,3 +12,5 @@ DerivedData/
 *.perspectivev3
 !default.perspectivev3
 FUTTO.xcodeproj/
+
+FUTTO-UI.xcresult/
