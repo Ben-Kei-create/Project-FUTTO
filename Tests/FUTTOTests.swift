@@ -260,4 +260,41 @@ final class FUTTOTests: XCTestCase {
         guide.question = "観察回数を増やしたら？"
         XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
     }
+
+    func testParticleCollisionConservesModelMomentumAndEnergy() {
+        var a = ParticleState(position: SIMD2(20,20), velocity: SIMD2(4,0), radius: 5, mass: 1)
+        var b = ParticleState(position: SIMD2(29,20), velocity: SIMD2(-2,0), radius: 5, mass: 2)
+        let momentum = a.mass * a.velocity.x + b.mass * b.velocity.x
+        let energy = a.kineticEnergy + b.kineticEnergy
+        XCTAssertTrue(PhysicsEngine.handleParticleCollision(&a, &b, currentTime: 1, playsSound: false))
+        XCTAssertEqual(a.mass * a.velocity.x + b.mass * b.velocity.x, momentum, accuracy: 0.0001)
+        XCTAssertEqual(a.kineticEnergy + b.kineticEnergy, energy, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(b.position.x - a.position.x, 10)
+    }
+
+    func testOverlapRepairDoesNotInventAnImpulse() {
+        var a = ParticleState(position: SIMD2(20,20), velocity: SIMD2(-3,0), radius: 5)
+        var b = ParticleState(position: SIMD2(28,20), velocity: SIMD2(2,0), radius: 5)
+        XCTAssertFalse(PhysicsEngine.handleParticleCollision(&a, &b, currentTime: 1, playsSound: false))
+        XCTAssertEqual(a.velocity.x, -3)
+        XCTAssertEqual(b.velocity.x, 2)
+        XCTAssertGreaterThanOrEqual(b.position.x - a.position.x, 10)
+        b.position = a.position
+        XCTAssertFalse(PhysicsEngine.handleParticleCollision(&a, &b, currentTime: 2, playsSound: false))
+        XCTAssertGreaterThanOrEqual(b.position.x - a.position.x, 10)
+        XCTAssertTrue(a.position.x.isFinite && b.position.x.isFinite)
+    }
+
+    func testWallContainmentHandlesNarrowCanvasAndOutwardImpact() {
+        var particle = ParticleState(position: SIMD2(-4,20), velocity: SIMD2(-3,0), radius: 5)
+        XCTAssertTrue(PhysicsEngine.handleWallCollision(particle: &particle, bounds: SIMD2(100,100), currentTime: 1, playsSound: false))
+        XCTAssertEqual(particle.position.x, 5)
+        XCTAssertEqual(particle.velocity.x, 3)
+        particle.position.x = -4
+        XCTAssertFalse(PhysicsEngine.handleWallCollision(particle: &particle, bounds: SIMD2(100,100), currentTime: 2, playsSound: false))
+        XCTAssertEqual(particle.position.x, 5)
+        XCTAssertFalse(PhysicsEngine.handleWallCollision(particle: &particle, bounds: SIMD2(6,100), currentTime: 3, playsSound: false))
+        XCTAssertEqual(particle.position.x, 3)
+        XCTAssertEqual(particle.velocity.x, 0)
+    }
 }

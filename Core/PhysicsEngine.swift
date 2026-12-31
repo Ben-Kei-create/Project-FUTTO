@@ -21,111 +21,82 @@ final class PhysicsEngine {
     static func handleWallCollision(
         particle: inout ParticleState,
         bounds: SIMD2<Float>,
-        currentTime: TimeInterval
+        currentTime: TimeInterval,
+        playsSound: Bool = true
     ) -> Bool {
-        var didCollide = false
-        
-        // 左壁
-        if particle.position.x - particle.radius < 0 {
-            particle.position.x = particle.radius
-            particle.velocity.x = abs(particle.velocity.x)
-            didCollide = true
+        guard particle.radius.isFinite, particle.radius >= 0,
+              bounds.x.isFinite, bounds.y.isFinite, bounds.x > 0, bounds.y > 0,
+              particle.position.x.isFinite, particle.position.y.isFinite,
+              particle.velocity.x.isFinite, particle.velocity.y.isFinite else { return false }
+
+        // Clamp the center into the available screen region first. Only a velocity
+        // pointing out of the container is a wall impact. A resize or positional
+        // correction alone must not create a new impact.
+        func contain(_ position: Float, _ velocity: Float, length: Float) -> (Float, Float, Bool) {
+            let radius = particle.radius
+            if length <= 2 * radius { return (length / 2, 0, false) }
+            if position < radius { return (radius, abs(velocity), velocity < 0) }
+            if position > length - radius { return (length - radius, -abs(velocity), velocity > 0) }
+            return (position, velocity, false)
         }
-        // 右壁
-        else if particle.position.x + particle.radius > bounds.x {
-            particle.position.x = bounds.x - particle.radius
-            particle.velocity.x = -abs(particle.velocity.x)
-            didCollide = true
-        }
-        
-        // 上壁
-        if particle.position.y - particle.radius < 0 {
-            particle.position.y = particle.radius
-            particle.velocity.y = abs(particle.velocity.y)
-            didCollide = true
-        }
-        // 下壁
-        else if particle.position.y + particle.radius > bounds.y {
-            particle.position.y = bounds.y - particle.radius
-            particle.velocity.y = -abs(particle.velocity.y)
-            didCollide = true
-        }
-        
+        let x = contain(particle.position.x, particle.velocity.x, length: bounds.x)
+        let y = contain(particle.position.y, particle.velocity.y, length: bounds.y)
+        particle.position = SIMD2(x.0, y.0)
+        particle.velocity = SIMD2(x.1, y.1)
+
+        let didCollide = x.2 || y.2
         if didCollide {
             particle.lastCollisionTime = currentTime
-            
-            // 衝突音を再生
-            let speed = simd_length(particle.velocity)
-            AudioEngine.shared.playCollision(velocity: speed)
+            if playsSound { AudioEngine.shared.playCollision(velocity: particle.speed) }
         }
-        
         return didCollide
     }
-    
-    // MARK: - Particle-Particle Collision (粒子同士の衝突)
-    
-    /// 2つの粒子間の完全弾性衝突を処理
-    /// - Parameters:
-    ///   - p1: 粒子1
-    ///   - p2: 粒子2
-    /// - Returns: 衝突したかどうか
+
+    // MARK: - Particle-Particle Collision
+
+    /// Resolve geometric overlap even if the particles are separating.
+    /// A true return value means an approaching-pair impulse occurred, not merely
+    /// that their displayed circles overlapped.
     static func handleParticleCollision(
         _ p1: inout ParticleState,
         _ p2: inout ParticleState,
-        currentTime: TimeInterval
+        currentTime: TimeInterval,
+        playsSound: Bool = true
     ) -> Bool {
-        // 距離ベクトル
+        guard p1.radius.isFinite, p2.radius.isFinite, p1.radius > 0, p2.radius > 0,
+              p1.mass.isFinite, p2.mass.isFinite, p1.mass > 0, p2.mass > 0,
+              p1.velocity.x.isFinite, p1.velocity.y.isFinite,
+              p2.velocity.x.isFinite, p2.velocity.y.isFinite else { return false }
+        let totalMass = p1.mass + p2.mass
+        guard totalMass.isFinite, totalMass > 0 else { return false }
         let delta = p2.position - p1.position
         let distanceSquared = delta.lengthSquared
         let minDistance = p1.radius + p2.radius
-        
-        // 衝突判定
-        guard distanceSquared < minDistance * minDistance else {
-            return false
-        }
-        
+        guard distanceSquared.isFinite, minDistance.isFinite,
+              distanceSquared < minDistance * minDistance else { return false }
+
         let distance = sqrt(distanceSquared)
-        guard distance > 0.0001 else { return false } // ゼロ除算防止
-        
-        // 衝突法線ベクトル（正規化）
-        let normal = delta / distance
-        
-        // 相対速度
+        // Coincident centers have no physically defined contact normal.
+        // Choose a deterministic direction for visual separation only.
+        let distinctCenters = distance > 0.0001
+        let normal = distinctCenters ? delta / distance : SIMD2<Float>(1, 0)
+        let overlap = minDistance - distance + 0.1
+        p1.position -= normal * (overlap * (p2.mass / totalMass))
+        p2.position += normal * (overlap * (p1.mass / totalMass))
+
         let relativeVelocity = p1.velocity - p2.velocity
-        
-        // 法線方向の相対速度成分
         let normalVelocity = simd_dot(relativeVelocity, normal)
-        
-        // 離れていく方向なら衝突処理不要
-        guard normalVelocity > 0 else { return false }
-        
-        // 完全弾性衝突の運動量保存と運動エネルギー保存から導出
-        // 質量が等しい場合、速度がそのまま交換される
-        let totalMass = p1.mass + p2.mass
-        let impulse = 2.0 * normalVelocity / totalMass
-        
-        p1.velocity -= impulse * p2.mass * normal
-        p2.velocity += impulse * p1.mass * normal
-        
-        // 粒子が重なっている場合、引き離す
-        let overlap = minDistance - distance
-        if overlap > 0 {
-            let separation = (overlap / 2.0 + 0.1) * normal
-            p1.position -= separation
-            p2.position += separation
-        }
-        
-        // 衝突時刻を記録
+        guard distinctCenters, normalVelocity.isFinite, normalVelocity > 0 else { return false }
+
+        // Elastic impulse in the display model, independent of the overlap repair.
+        p1.velocity -= (normalVelocity * (2 * (p2.mass / totalMass))) * normal
+        p2.velocity += (normalVelocity * (2 * (p1.mass / totalMass))) * normal
         p1.lastCollisionTime = currentTime
         p2.lastCollisionTime = currentTime
-        
-        // 衝突音を再生（相対速度に基づく）
-        let relativeSpeed = simd_length(relativeVelocity)
-        AudioEngine.shared.playCollision(velocity: relativeSpeed)
-        
+        if playsSound { AudioEngine.shared.playCollision(velocity: simd_length(relativeVelocity)) }
         return true
     }
-    
+
     // MARK: - Temperature-Based Velocity
     
     /// 温度に基づく平均速度を計算

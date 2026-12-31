@@ -218,6 +218,13 @@ final class UniverseManager {
             }
         }
         
+        // Pair separation may push a particle beyond a wall. Recontain it in
+        // this frame without replaying collision sounds for the correction.
+        for i in particles.indices {
+            _ = PhysicsEngine.handleWallCollision(particle: &particles[i], bounds: bounds,
+                                                   currentTime: currentTime, playsSound: false)
+        }
+
         // 4. 感情状態のリセット（衝突から一定時間後）
         for i in particles.indices {
             if currentTime - particles[i].lastCollisionTime > 0.2 {
