@@ -237,4 +237,27 @@ final class FUTTOTests: XCTestCase {
         guide.question = "圧力を変えると沸点は？"
         XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
     }
+
+    func testGuidedDistributionRequiresSameConditionsAndIndependentCaptures() {
+        var guide = GuidedDistributionPractice()
+        let first = SpeedSnapshot(temperature: 300, motionEnabled: false, speeds: [3, 12, 21])
+        let second = SpeedSnapshot(temperature: 300, motionEnabled: false, speeds: [5, 15, 25])
+        XCTAssertFalse(guide.capture(first))
+        guide.predict(identical: true)
+        guide.prepare()
+        XCTAssertFalse(guide.capture(SpeedSnapshot(temperature: 1200, motionEnabled: false, speeds: [3,12,21])))
+        XCTAssertTrue(guide.capture(first))
+        XCTAssertFalse(guide.capture(second))
+        guide.prepare()
+        XCTAssertFalse(guide.capture(first))
+        XCTAssertFalse(guide.capture(SpeedSnapshot(temperature: 300, motionEnabled: false, speeds: [3,12])))
+        XCTAssertFalse(guide.capture(SpeedSnapshot(temperature: 300, motionEnabled: true, speeds: [3,12,21])))
+        XCTAssertTrue(guide.capture(second))
+        XCTAssertTrue(guide.completed)
+        XCTAssertEqual(first.bins, second.bins) // Similar binned observations are allowed.
+        XCTAssertNil(guide.reflectionNote)
+        guide.reflection = "分布にばらつき"
+        guide.question = "観察回数を増やしたら？"
+        XCTAssertTrue(guide.reflectionNote?.contains("次の疑問") == true)
+    }
 }

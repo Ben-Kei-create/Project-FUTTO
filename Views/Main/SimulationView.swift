@@ -15,6 +15,8 @@ struct SimulationView: View {
     @State private var showPhaseLesson = false
     @State private var showGuidedSpeed = false
     @State private var showGuidedPhase = false
+    @State private var showGuidedDistribution = false
+    @State private var guidedDistribution = GuidedDistributionPractice()
     @State private var guidedPhase = GuidedPhasePractice()
     @State private var guidedSpeed = GuidedSpeedPractice()
     @State private var currentDistribution: SpeedSnapshot?
@@ -23,7 +25,7 @@ struct SimulationView: View {
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showGuidedPhase || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showGuidedPhase || showGuidedDistribution || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -92,6 +94,8 @@ struct SimulationView: View {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedSpeed = true }
                         } else if appState.activePractice == .phase {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedPhase = true }
+                        } else if appState.activePractice == .distribution {
+                            Button("授業ガイド", systemImage: "lightbulb") { showGuidedDistribution = true }
                         } else {
                             Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
                         }
@@ -168,6 +172,11 @@ struct SimulationView: View {
             }
             .sheet(isPresented: $showGuidedPhase) {
                 GuidedPhasePracticeView(guide: $guidedPhase, universe: universe) { note in
+                    observationNote = note
+                }
+            }
+            .sheet(isPresented: $showGuidedDistribution) {
+                GuidedDistributionPracticeView(guide: $guidedDistribution, universe: universe) { note in
                     observationNote = note
                 }
             }
