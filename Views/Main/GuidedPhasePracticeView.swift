@@ -11,6 +11,7 @@ struct GuidedPhasePracticeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("3〜5分の授業実験").font(.title2.bold())
+                        .accessibilityIdentifier("guide.phase")
                     Text("純水の標準気圧付近を参考に、融点より低い・融点と沸点の間・沸点より高い設定温度の画面演出を比べます。")
                     if guide.prediction == nil {
                         Text("① 予想：温度だけで、どんな物質の相も決められる？")
@@ -84,7 +85,7 @@ struct GuidedPhasePracticeView: View {
                 .padding()
             }
             .navigationTitle("相変化の授業ガイド")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() }.accessibilityIdentifier("guide.close") } }
         }
     }
 }

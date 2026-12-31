@@ -66,6 +66,7 @@ struct SimulationView: View {
                             .background(Color.black.opacity(0.6))
                             .cornerRadius(20)
                         }
+                        .accessibilityIdentifier("simulation.finish")
                         Spacer()
                         Button { showStageInfo = true } label: {
                             Label("温度の解説", systemImage: "info.circle")
@@ -78,6 +79,7 @@ struct SimulationView: View {
                     if let scenario = appState.activePractice {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("自由実験（記録なし）").font(.caption.bold())
+                                .accessibilityIdentifier("simulation.practiceBanner")
                             Text(scenario.instruction).font(.caption)
                         }
                         .padding(10)
@@ -92,10 +94,13 @@ struct SimulationView: View {
                         Spacer()
                         if appState.activePractice == .speed {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedSpeed = true }
+                                .accessibilityIdentifier("simulation.guide")
                         } else if appState.activePractice == .phase {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedPhase = true }
+                                .accessibilityIdentifier("simulation.guide")
                         } else if appState.activePractice == .distribution {
                             Button("授業ガイド", systemImage: "lightbulb") { showGuidedDistribution = true }
+                                .accessibilityIdentifier("simulation.guide")
                         } else {
                             Button("予想と観察", systemImage: "lightbulb") { showLesson = true }
                         }

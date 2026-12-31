@@ -24,6 +24,7 @@ struct PracticeScenarioView: View {
                                 dismiss()
                             }
                             .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("practice.start." + scenario.rawValue)
                         }
                         .padding(.vertical, 8)
                     }

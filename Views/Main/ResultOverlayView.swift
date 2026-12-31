@@ -20,6 +20,7 @@ struct ResultOverlayView: View {
                 
                 if appState.activePractice != nil {
                     Text("自由実験の結果（保存されません）")
+                        .accessibilityIdentifier("result.practiceBanner")
                         .font(.headline)
                         .padding(.horizontal)
                 }
@@ -92,6 +93,7 @@ struct ResultOverlayView: View {
                         .background(Color.white)
                         .cornerRadius(30)
                 }
+                .accessibilityIdentifier("result.back")
                 .padding(.bottom, 60)
             }
             }

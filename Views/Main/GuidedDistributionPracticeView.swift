@@ -11,6 +11,7 @@ struct GuidedDistributionPracticeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("3〜5分の授業実験").font(.title2.bold())
+                        .accessibilityIdentifier("guide.distribution")
                     Text("温度・粒子の質量と数・傾きの条件を変えず、粒子を再配置して2回観察します。")
                     if guide.predictsIdenticalSpeeds == nil {
                         Text("① 予想：300 Kならすべての粒子の速さは同じ？").font(.headline)
@@ -74,7 +75,7 @@ struct GuidedDistributionPracticeView: View {
                 .padding()
             }
             .navigationTitle("速度分布の授業ガイド")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() }.accessibilityIdentifier("guide.close") } }
         }
     }
 

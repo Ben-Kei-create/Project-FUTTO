@@ -11,6 +11,7 @@ struct GuidedSpeedPracticeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("3〜5分の授業実験").font(.title2.bold())
+                        .accessibilityIdentifier("guide.speed")
                     Text("同じ質量・同じ粒子数で、傾きをOFFにして300 Kと1200 Kを比較します。")
                     if guide.prediction == nil {
                         Text("① 予想：目標速度は何倍？").font(.headline)
@@ -90,7 +91,7 @@ struct GuidedSpeedPracticeView: View {
                 .padding()
             }
             .navigationTitle("授業ガイド")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() }.accessibilityIdentifier("guide.close") } }
         }
     }
 

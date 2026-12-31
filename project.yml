@@ -43,11 +43,22 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benkeicreate.futto.tests
         GENERATE_INFOPLIST_FILE: YES
+  FUTTOUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: FUTTO
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.benkeicreate.futto.uitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   FUTTO:
     build:
       targets:
         FUTTO: all
         FUTTOTests: [test]
+        FUTTOUITests: [test]
     test:
-      targets: [FUTTOTests]
+      targets: [FUTTOTests, FUTTOUITests]

@@ -83,6 +83,7 @@ struct DuolingoMapView: View {
                         .padding(12)
                         .background(.regularMaterial, in: Capsule())
                 }
+                .accessibilityIdentifier("map.practice")
                 Spacer()
             }
             .padding()
