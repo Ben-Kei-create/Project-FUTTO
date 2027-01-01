@@ -49,6 +49,8 @@ final class PracticeNavigationTests: XCTestCase {
             let grid = app.switches["display.grid"]
             XCTAssertTrue(grid.waitForExistence(timeout: 10))
             grid.tap()
+            let gridEnabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: grid)
+            XCTAssertEqual(XCTWaiter.wait(for: [gridEnabled], timeout: 10), .completed)
             attachScreenshot("observation-display-settings")
             app.buttons["display.done"].tap()
         }

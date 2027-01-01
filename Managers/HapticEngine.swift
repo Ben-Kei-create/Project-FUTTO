@@ -9,6 +9,7 @@ final class HapticEngine {
     
     /// CoreHaptics エンジン
     private var engine: CHHapticEngine?
+    private var feedbackLimiter = FeedbackRateLimiter(minimumInterval: 0.5)
     
     /// エンジンが使用可能か
     var isAvailable: Bool {
@@ -20,6 +21,7 @@ final class HapticEngine {
     init() {}
 
     func start() {
+        guard HapticPreference.enabled() else { stop(); return }
         if let engine {
             try? engine.start()
         } else {
@@ -42,6 +44,7 @@ final class HapticEngine {
             
             // バックグラウンド復帰時の自動再起動設定
             engine?.resetHandler = { [weak self] in
+                guard HapticPreference.enabled() else { return }
                 print("🔄 Haptic engine reset")
                 do {
                     try self?.engine?.start()
@@ -150,8 +153,9 @@ final class HapticEngine {
     /// 温度が上がる感覚を持続的な振動で表現
     func playHeatFeedback(temperature: Float) {
         // 温度に応じた強度（300K基準で正規化）
+        guard temperature.isFinite, temperature >= 0 else { return }
         let normalizedTemp = min(temperature / 300.0, 3.0)
-        let intensity = Float(0.3 + normalizedTemp * 0.3)
+        let intensity = min(Float(0.3 + normalizedTemp * 0.3), 1.0)
         let duration = 0.2 + Double(normalizedTemp) * 0.1
         
         let events = [
@@ -194,7 +198,8 @@ final class HapticEngine {
     
     /// ハプティックパターンを再生
     private func playPattern(events: [CHHapticEvent]) {
-        guard isAvailable, let engine = engine else { return }
+        guard HapticPreference.enabled(), isAvailable, let engine = engine,
+              feedbackLimiter.allow(at: ProcessInfo.processInfo.systemUptime) else { return }
         
         do {
             let pattern = try CHHapticPattern(events: events, parameters: [])
@@ -213,6 +218,7 @@ final class HapticEngine {
         engine?.resetHandler = {}
         engine?.stop()
         engine = nil
+        feedbackLimiter.reset()
     }
     
     deinit {

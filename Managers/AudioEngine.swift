@@ -35,6 +35,7 @@ final class AudioEngine {
     private var collisionPlayers: [AVAudioPlayer] = []
     private let maxCollisionPlayers = 5
     private var currentCollisionIndex = 0
+    private var collisionLimiter = FeedbackRateLimiter(minimumInterval: 0.12)
     
     /// 環境音（ループ再生）
     private var ambientPlayer: AVAudioPlayer?
@@ -79,7 +80,8 @@ final class AudioEngine {
     /// - Parameter velocity: 衝突時の速度
     func playCollision(velocity: Float) {
         guard isEnabled else { return }
-        guard velocity > 0.5 else { return } // 低速すぎる衝突は無視
+        guard velocity.isFinite, velocity > 0.5,
+              collisionLimiter.allow(at: ProcessInfo.processInfo.systemUptime) else { return } // 低速・過頻度の音を抑制
         
         // 速度を3段階に分類
         let intensity: CollisionIntensity

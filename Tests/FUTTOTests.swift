@@ -312,4 +312,23 @@ final class FUTTOTests: XCTestCase {
         XCTAssertTrue(ObservationDisplay().clearParticles)
         XCTAssertFalse(ObservationDisplay().grid)
     }
+
+    func testFeedbackRequestRateAndHapticPreference() throws {
+        var limiter = FeedbackRateLimiter(minimumInterval: 0.5)
+        XCTAssertTrue(limiter.allow(at: 10))
+        XCTAssertFalse(limiter.allow(at: 10.49))
+        XCTAssertFalse(limiter.allow(at: .nan))
+        XCTAssertTrue(limiter.allow(at: 10.5))
+        XCTAssertFalse(limiter.allow(at: 10.4))
+        limiter.reset()
+        XCTAssertTrue(limiter.allow(at: 11))
+        let suite = "FUTTOTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertTrue(HapticPreference.enabled(in: defaults))
+        defaults.set(false, forKey: HapticPreference.key)
+        XCTAssertFalse(HapticPreference.enabled(in: defaults))
+        defaults.set(true, forKey: HapticPreference.key)
+        XCTAssertTrue(HapticPreference.enabled(in: defaults))
+    }
 }

@@ -156,12 +156,21 @@ struct StagePathView: View {
                     let x = centerX + sin(CGFloat(index) * frequency) * amplitude // sin波で配置
                     
                     let locked = isLocked(stage: stage, index: index)
-                    Button { appState.startSimulation(for: stage) } label: {
-                        StageNodeView(stage: stage, isLocked: locked)
+                    Group {
+                        if locked {
+                            // A locked stage is informative, not an unavailable button.
+                            // Avoid SwiftUI's automatic disabled-state dimming.
+                            StageNodeView(stage: stage, isLocked: true)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(stage.name + "、ロック中")
+                        } else {
+                            Button { appState.startSimulation(for: stage) } label: {
+                                StageNodeView(stage: stage, isLocked: false)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(stage.name)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .disabled(locked)
-                    .accessibilityLabel(stage.name + (locked ? "、ロック中" : ""))
                     .position(x: x, y: y)
                 }
             }

@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var soundEnabled = AudioEngine.shared.isEnabled
     @State private var showResetAlert = false
+    @AppStorage(HapticPreference.key) private var hapticsEnabled = true
     
     var body: some View {
         NavigationStack {
@@ -25,6 +26,14 @@ struct SettingsView: View {
                     }
                 }
                 
+                Section("触覚") {
+                    Toggle("粒子の振動演出", isOn: $hapticsEnabled)
+                        .accessibilityIdentifier("settings.haptics")
+                    Text("振動は状態や衝突を示す演出で、温度・分子の実測ではありません。授業中など必要ない場合はOFFにできます。効果音とは別の設定です。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
                 // データ管理
                 Section("データ") {
                     Button(role: .destructive) {
