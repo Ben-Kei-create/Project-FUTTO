@@ -9,6 +9,8 @@ struct SimulationView: View {
     /// ステージ情報
     let stage: TemperatureStage
     @State private var showStageInfo = false
+    @State private var showDisplaySettings = false
+    @State private var observationDisplay = ObservationDisplay()
     @State private var showLesson = false
     @State private var showObservation = false
     @State private var showDistribution = false
@@ -25,7 +27,7 @@ struct SimulationView: View {
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showGuidedPhase || showGuidedDistribution || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showLesson || showObservation || showDistribution || showPhaseLesson || showGuidedSpeed || showGuidedPhase || showGuidedDistribution || showDisplaySettings || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -44,7 +46,7 @@ struct SimulationView: View {
         GeometryReader { geometry in
             ZStack {
                 // 分子キャンバス（全画面）
-                MolecularCanvas(universe: universe, paused: simulationPaused)
+                MolecularCanvas(universe: universe, paused: simulationPaused, display: observationDisplay)
                     .ignoresSafeArea()
                 
                 // UI オーバーレイ
@@ -68,6 +70,14 @@ struct SimulationView: View {
                         }
                         .accessibilityIdentifier("simulation.finish")
                         Spacer()
+                        Button { showDisplaySettings = true } label: {
+                            Image(systemName: "eye")
+                                .foregroundStyle(.white)
+                                .padding(8)
+                                .background(Color.black, in: Capsule())
+                        }
+                        .accessibilityLabel("観察表示設定")
+                        .accessibilityIdentifier("simulation.display")
                         Button { showStageInfo = true } label: {
                             Label("温度の解説", systemImage: "info.circle")
                                 .foregroundStyle(.white)
@@ -191,6 +201,10 @@ struct SimulationView: View {
                 GuidedDistributionPracticeView(guide: $guidedDistribution, universe: universe) { note in
                     observationNote = note
                 }
+            }
+            .sheet(isPresented: $showDisplaySettings) {
+                ObservationDisplaySettingsView(display: $observationDisplay, universe: universe,
+                                               allowsParticleCountChange: appState.activePractice == nil)
             }
             .onChange(of: simulationPaused) { _, isPaused in
                 if isPaused { universe.stop() } else { universe.start() }

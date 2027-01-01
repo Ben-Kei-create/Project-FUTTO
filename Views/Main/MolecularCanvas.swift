@@ -6,6 +6,8 @@ struct MolecularCanvas: View {
     
     @Bindable var universe: UniverseManager
     var paused = false
+    var display = ObservationDisplay()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     /// タップ位置（加熱エフェクト用）
     @State private var tapLocation: CGPoint?
@@ -18,13 +20,14 @@ struct MolecularCanvas: View {
                     // 背景描画
                     drawBackground(context: context, size: size)
                     
+                    if display.grid { drawGrid(context: context, size: size) }
                     // 粒子描画
                     for particle in universe.particles {
                         drawParticle(context: context, particle: particle, size: size)
                     }
                     
                     // 加熱エフェクト
-                    if showHeatEffect, let tap = tapLocation {
+                    if !reduceMotion, !display.clearParticles, showHeatEffect, let tap = tapLocation {
                         drawHeatEffect(context: context, at: tap)
                     }
                 }
@@ -34,7 +37,7 @@ struct MolecularCanvas: View {
                 }
             }
             // メタボール効果（液体状態のみ）
-            .modifier(MetaballEffect(isLiquid: universe.currentPhase == .liquid))
+            .modifier(MetaballEffect(isLiquid: universe.currentPhase == .liquid && !display.clearParticles && !reduceMotion))
             .background(Color.black)
             .onAppear {
                 // キャンバスサイズをUniverseに反映
@@ -94,11 +97,25 @@ struct MolecularCanvas: View {
         )
         
         // プラズマ状態では発光エフェクト
-        if phase == .plasma {
+        if phase == .plasma && !display.clearParticles && !reduceMotion {
             drawPlasmaGlow(context: context, size: size)
         }
     }
     
+    private func drawGrid(context: GraphicsContext, size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        var grid = Path()
+        for index in 1..<10 {
+            let x = size.width * CGFloat(index) / 10
+            let y = size.height * CGFloat(index) / 10
+            grid.move(to: CGPoint(x: x, y: 0))
+            grid.addLine(to: CGPoint(x: x, y: size.height))
+            grid.move(to: CGPoint(x: 0, y: y))
+            grid.addLine(to: CGPoint(x: size.width, y: y))
+        }
+        context.stroke(grid, with: .color(.white.opacity(0.18)), lineWidth: 1)
+    }
+
     /// 粒子を描画
     private func drawParticle(context: GraphicsContext, particle: ParticleState, size: CGSize) {
         let x = CGFloat(particle.position.x)
@@ -120,7 +137,7 @@ struct MolecularCanvas: View {
         
         // 粒子本体
         // 液体状態では半径を拡大してメタボール効果を強化
-        let radiusMultiplier: CGFloat = phase == .liquid ? 1.5 : 1.0
+        let radiusMultiplier: CGFloat = phase == .liquid && !display.clearParticles && !reduceMotion ? 1.5 : 1.0
         let particleRect = CGRect(
             x: x - r * radiusMultiplier,
             y: y - r * radiusMultiplier,
@@ -129,7 +146,7 @@ struct MolecularCanvas: View {
         )
         
         // グロー効果（高温時）
-        if universe.temperature > 500 {
+        if universe.temperature > 500 && !display.clearParticles && !reduceMotion {
             let glowRect = particleRect.insetBy(dx: -r * 0.3, dy: -r * 0.3)
             context.fill(
                 Circle().path(in: glowRect),
@@ -145,7 +162,7 @@ struct MolecularCanvas: View {
         
         // 衝突直後は赤くフラッシュ
         let timeSinceCollision = Date().timeIntervalSinceReferenceDate - particle.lastCollisionTime
-        if timeSinceCollision >= 0 && timeSinceCollision < 0.1 {
+        if !display.clearParticles && !reduceMotion && timeSinceCollision >= 0 && timeSinceCollision < 0.1 {
             let flashIntensity = 1.0 - (timeSinceCollision / 0.1)
             context.fill(
                 Circle().path(in: particleRect),

@@ -41,6 +41,17 @@ final class PracticeNavigationTests: XCTestCase {
         start.tap()
 
         XCTAssertTrue(app.staticTexts["simulation.practiceBanner"].waitForExistence(timeout: 20))
+        if scenario == "distribution" {
+            let display = app.buttons["simulation.display"]
+            XCTAssertTrue(display.waitForExistence(timeout: 10))
+            display.tap()
+            XCTAssertTrue(app.staticTexts["display.fixedCount"].waitForExistence(timeout: 10))
+            let grid = app.switches["display.grid"]
+            XCTAssertTrue(grid.waitForExistence(timeout: 10))
+            grid.tap()
+            attachScreenshot("observation-display-settings")
+            app.buttons["display.done"].tap()
+        }
         attachScreenshot("simulation-" + scenario)
         let guide = app.buttons["simulation.guide"]
         XCTAssertTrue(guide.waitForExistence(timeout: 10))

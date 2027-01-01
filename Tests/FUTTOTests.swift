@@ -297,4 +297,19 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(particle.position.x, 3)
         XCTAssertEqual(particle.velocity.x, 0)
     }
+
+    func testObservationParticleCountsRetainTemperatureAndPeak() {
+        let universe = UniverseManager(particleCount: 100, bounds: CGSize(width: 400, height: 600), temperature: 300)
+        universe.setTemperature(1200)
+        universe.setTemperature(300)
+        for count in ObservationParticleCount.allCases {
+            universe.reset(particleCount: count.rawValue)
+            XCTAssertEqual(universe.particleCount, count.rawValue)
+            XCTAssertEqual(universe.temperature, 300)
+            XCTAssertEqual(universe.peakTemperature, 1200)
+            XCTAssertTrue(universe.particles.allSatisfy { $0.mass == 1 && $0.speed.isFinite })
+        }
+        XCTAssertTrue(ObservationDisplay().clearParticles)
+        XCTAssertFalse(ObservationDisplay().grid)
+    }
 }
