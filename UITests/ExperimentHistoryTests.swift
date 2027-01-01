@@ -25,7 +25,11 @@ final class ExperimentHistoryTests: XCTestCase {
         editor.tap()
         editor.typeText(" revised")
         let edited = try XCTUnwrap(editor.value as? String)
-        XCTAssertTrue(edited.contains("revised"))
+        // TextEditor may insert at the start, middle or end depending on tap position.
+        // Keep the exact content check, accounting only for the documented trim on save.
+        XCTAssertEqual(edited.replacingOccurrences(of: " revised", with: ""), "Fixture newer")
+        let expectedSavedNote = edited.trimmingCharacters(in: .whitespacesAndNewlines)
+        XCTAssertFalse(expectedSavedNote.isEmpty)
         app.buttons["history.note.save"].tap()
 
         app.terminate()
@@ -33,7 +37,7 @@ final class ExperimentHistoryTests: XCTestCase {
         openHistory(app)
         tapVisible(edit, in: app)
         XCTAssertTrue(editor.waitForExistence(timeout: 10))
-        XCTAssertEqual(editor.value as? String, edited)
+        XCTAssertEqual(editor.value as? String, expectedSavedNote)
         app.buttons["history.note.cancel"].tap()
 
         let delete = app.buttons["history.delete." + newer]

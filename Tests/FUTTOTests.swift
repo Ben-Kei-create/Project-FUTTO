@@ -104,6 +104,10 @@ final class FUTTOTests: XCTestCase {
         let legacy = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300)
         XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(legacy)).observationNote)
         XCTAssertNil(ExperimentRecord.normalizedNote("   "))
+        // A tap can position the cursor at either boundary; only outer whitespace is removed.
+        XCTAssertEqual(ExperimentRecord.normalizedNote(" revisedFixture newer"), "revisedFixture newer")
+        XCTAssertEqual(ExperimentRecord.normalizedNote("Fixture newer revised "), "Fixture newer revised")
+        XCTAssertEqual(ExperimentRecord.normalizedNote("Fixture revised newer"), "Fixture revised newer")
         XCTAssertEqual(ExperimentRecord.normalizedNote("  動きが速くなった。  "), "動きが速くなった。")
         let updated = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 600,
                                        observationNote: String(repeating: "粒", count: 250))
