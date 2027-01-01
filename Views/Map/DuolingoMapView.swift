@@ -68,20 +68,26 @@ struct DuolingoMapView: View {
                     Button { showRecords = true } label: {
                         Label("実験記録", systemImage: "list.bullet.clipboard")
                             .padding(10)
-                            .background(.regularMaterial, in: Capsule())
+                            .foregroundStyle(Color(red: 0.04, green: 0.19, blue: 0.34))
+                            .background(Color.white, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.black.opacity(0.18)))
                     }
                     Spacer()
                     Button { showSettings = true } label: {
                         Label("設定", systemImage: "gearshape")
                             .padding(10)
-                            .background(.regularMaterial, in: Capsule())
+                            .foregroundStyle(Color(red: 0.04, green: 0.19, blue: 0.34))
+                            .background(Color.white, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.black.opacity(0.18)))
                     }
                 }
                 Button { showPractice = true } label: {
                     Label("自由実験", systemImage: "flask")
                         .font(.headline)
                         .padding(12)
-                        .background(.regularMaterial, in: Capsule())
+                        .foregroundStyle(Color(red: 0.04, green: 0.19, blue: 0.34))
+                            .background(Color.white, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.black.opacity(0.18)))
                 }
                 .accessibilityIdentifier("map.practice")
                 Spacer()
@@ -181,7 +187,7 @@ struct StageNodeView: View {
             ZStack {
                 // 外枠（クリア済みなら色付き、ロックならグレー）
                 Circle()
-                    .fill(isLocked ? Color.gray.opacity(0.3) : stage.color)
+                    .fill(isLocked ? Color(white: 0.83) : stage.color)
                     .frame(width: 80, height: 80)
                     .shadow(color: isLocked ? .clear : stage.color.opacity(0.5), radius: 10, y: 5)
                 
@@ -204,7 +210,7 @@ struct StageNodeView: View {
                 if isLocked {
                     Image(systemName: "lock.fill")
                         .font(.title)
-                        .foregroundStyle(.gray)
+                        .foregroundStyle(Color(white: 0.25))
                 } else {
                     // 分子っぽい顔
                     HStack(spacing: 8) {
@@ -237,7 +243,7 @@ struct StageNodeView: View {
             // ステージ名ラベル（吹き出し風）
             Text(stage.name)
                 .font(.system(size: 14, weight: .bold))
-                .foregroundColor(isLocked ? .gray : .black)
+                .foregroundColor(isLocked ? Color(white: 0.25) : .black)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(
@@ -245,7 +251,7 @@ struct StageNodeView: View {
                         .fill(Color.white)
                         .shadow(radius: 2)
                 )
-                .opacity(isLocked ? 0.6 : 1.0)
+
         }
     }
 }

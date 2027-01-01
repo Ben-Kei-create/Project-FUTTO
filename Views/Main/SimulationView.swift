@@ -63,7 +63,7 @@ struct SimulationView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
-                            .background(Color.black.opacity(0.6))
+                            .background(Color.black)
                             .cornerRadius(20)
                         }
                         .accessibilityIdentifier("simulation.finish")
@@ -71,6 +71,8 @@ struct SimulationView: View {
                         Button { showStageInfo = true } label: {
                             Label("温度の解説", systemImage: "info.circle")
                                 .foregroundStyle(.white)
+                                .padding(8)
+                                .background(Color.black, in: Capsule())
                         }
                         .accessibilityLabel("ステージの温度解説")
                     }
@@ -84,11 +86,11 @@ struct SimulationView: View {
                         }
                         .padding(10)
                         .foregroundStyle(.white)
-                        .background(Color.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                        .background(Color.black, in: RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal)
                     }
                     Spacer()
-                    
+                    VStack(spacing: 6) {
                     HStack {
                         Button(paused ? "再開" : "一時停止", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                         Spacer()
@@ -146,6 +148,11 @@ struct SimulationView: View {
                     TemperatureQuickControls(universe: universe)
                         .padding(.horizontal)
                         .padding(.bottom, 8)
+                    }
+                    .tint(Color.cyan)
+                    .padding(.vertical, 8)
+                    .background(Color(red: 0.035, green: 0.055, blue: 0.08), in: RoundedRectangle(cornerRadius: 20))
+                    .padding(.horizontal, 8)
                 }
             }
             .onAppear {

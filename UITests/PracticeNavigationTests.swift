@@ -26,6 +26,7 @@ final class PracticeNavigationTests: XCTestCase {
         let entry = app.buttons["map.practice"]
         XCTAssertTrue(entry.waitForExistence(timeout: 20))
         attachScreenshot("map-" + scenario)
+        XCTAssertTrue(entry.isHittable)
         entry.tap()
 
         let start = app.buttons["practice.start." + scenario]
@@ -43,6 +44,7 @@ final class PracticeNavigationTests: XCTestCase {
         attachScreenshot("simulation-" + scenario)
         let guide = app.buttons["simulation.guide"]
         XCTAssertTrue(guide.waitForExistence(timeout: 10))
+        XCTAssertTrue(guide.isHittable)
         guide.tap()
         XCTAssertTrue(app.staticTexts["guide." + scenario].waitForExistence(timeout: 15))
         attachScreenshot("guide-" + scenario)
