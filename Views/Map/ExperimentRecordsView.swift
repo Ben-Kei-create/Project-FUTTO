@@ -55,9 +55,11 @@ struct ExperimentRecordsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(isSelected(record.id) ? .isSelected : [])
+                            .accessibilityIdentifier("history.select." + record.id.uuidString)
                             HStack {
                                 Button("メモを編集", systemImage: "square.and.pencil") { editRecord = record }
                                     .buttonStyle(.bordered)
+                                    .accessibilityIdentifier("history.edit." + record.id.uuidString)
                                 Spacer()
                                 Button(role: .destructive) {
                                     pendingDelete = record
@@ -66,6 +68,7 @@ struct ExperimentRecordsView: View {
                                     Label("記録を削除", systemImage: "trash")
                                 }
                                 .buttonStyle(.bordered)
+                                .accessibilityIdentifier("history.delete." + record.id.uuidString)
                             }
                             .font(.caption)
                             if record.temperatureTrace != nil {

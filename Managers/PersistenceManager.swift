@@ -3,7 +3,32 @@ import SwiftUI
 
 /// Preserves legacy progress keys and stores the last 100 valid experiments.
 final class PersistenceManager {
-    static let shared = PersistenceManager()
+    static let shared: PersistenceManager = {
+        #if DEBUG
+        // A fresh, UUID-scoped simulator fixture; never change the app's usual history.
+        if let raw = ProcessInfo.processInfo.environment["FUTTO_UI_HISTORY_FIXTURE"],
+           let id = UUID(uuidString: raw) {
+            let suite = "FUTTOUITests.history." + id.uuidString
+            guard let defaults = UserDefaults(suiteName: suite) else {
+                preconditionFailure("Cannot create isolated UI test storage")
+            }
+            let store = PersistenceManager(defaults: defaults)
+            if !defaults.bool(forKey: "fixtureInitialized") {
+                let first = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300,
+                    id: UUID(uuidString: "10000000-0000-0000-0000-000000000001")!,
+                    date: Date(timeIntervalSince1970: 1_700_000_000), observationNote: "Fixture older")
+                let second = ExperimentRecord(stageID: 1, initialTemperature: 0.0001, finalTemperature: 1200,
+                    id: UUID(uuidString: "10000000-0000-0000-0000-000000000002")!,
+                    date: Date(timeIntervalSince1970: 1_700_000_100), observationNote: "Fixture newer")
+                precondition(store.saveResult(first, lastStageID: 99))
+                precondition(store.saveResult(second, lastStageID: 99))
+                defaults.set(true, forKey: "fixtureInitialized")
+            }
+            return store
+        }
+        #endif
+        return PersistenceManager()
+    }()
     private let defaults: UserDefaults
     private let recordKey = "experimentRecords.v1"
 

@@ -1,0 +1,85 @@
+import XCTest
+
+final class ExperimentHistoryTests: XCTestCase {
+    func testEditCancelSaveAndConfirmedDeleteAcrossRelaunch() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-hasSeenTutorial", "YES"]
+        app.launchEnvironment["FUTTO_UI_HISTORY_FIXTURE"] = UUID().uuidString
+        let older = "10000000-0000-0000-0000-000000000001"
+        let newer = "10000000-0000-0000-0000-000000000002"
+        app.launch()
+        openHistory(app)
+        let edit = app.buttons["history.edit." + newer]
+        tapVisible(edit, in: app)
+        let editor = app.textViews["history.note"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(editor.value as? String, "Fixture newer")
+        editor.tap()
+        editor.typeText(" revised")
+        attachScreenshot("history-edit")
+        app.buttons["history.note.cancel"].tap()
+        tapVisible(edit, in: app)
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(editor.value as? String, "Fixture newer")
+        editor.tap()
+        editor.typeText(" revised")
+        let edited = try XCTUnwrap(editor.value as? String)
+        XCTAssertTrue(edited.contains("revised"))
+        app.buttons["history.note.save"].tap()
+
+        app.terminate()
+        app.launch()
+        openHistory(app)
+        tapVisible(edit, in: app)
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(editor.value as? String, edited)
+        app.buttons["history.note.cancel"].tap()
+
+        let delete = app.buttons["history.delete." + newer]
+        tapVisible(delete, in: app)
+        let alert = app.alerts["この記録を削除しますか？"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        attachScreenshot("history-delete-confirmation")
+        alert.buttons["キャンセル"].tap()
+        tapVisible(delete, in: app)
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        alert.buttons["削除"].tap()
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: delete)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+
+        app.terminate()
+        app.launch()
+        openHistory(app)
+        XCTAssertFalse(delete.exists)
+        tapVisible(app.buttons["history.edit." + older], in: app)
+        XCTAssertTrue(editor.waitForExistence(timeout: 10))
+        XCTAssertEqual(editor.value as? String, "Fixture older")
+        app.buttons["history.note.cancel"].tap()
+        attachScreenshot("history-after-delete")
+    }
+
+    private func openHistory(_ app: XCUIApplication) {
+        let entry = app.buttons["map.records"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 20))
+        entry.tap()
+        XCTAssertTrue(app.navigationBars["実験記録"].waitForExistence(timeout: 10))
+    }
+
+    private func tapVisible(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10))
+        for _ in 0..<3 {
+            if element.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+        element.tap()
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

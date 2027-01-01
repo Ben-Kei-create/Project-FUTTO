@@ -72,6 +72,7 @@ struct DuolingoMapView: View {
                             .background(Color.white, in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.black.opacity(0.18)))
                     }
+                    .accessibilityIdentifier("map.records")
                     Spacer()
                     Button { showSettings = true } label: {
                         Label("設定", systemImage: "gearshape")
