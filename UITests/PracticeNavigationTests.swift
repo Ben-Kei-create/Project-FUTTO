@@ -46,13 +46,24 @@ final class PracticeNavigationTests: XCTestCase {
             XCTAssertTrue(display.waitForExistence(timeout: 10))
             display.tap()
             XCTAssertTrue(app.staticTexts["display.fixedCount"].waitForExistence(timeout: 10))
-            let grid = app.switches["display.grid"]
+            let grid = app.buttons["display.grid"]
             XCTAssertTrue(grid.waitForExistence(timeout: 10))
-            grid.tap()
-            let gridEnabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "1"), object: grid)
-            XCTAssertEqual(XCTWaiter.wait(for: [gridEnabled], timeout: 10), .completed)
-            attachScreenshot("observation-display-settings")
+            XCTAssertEqual(grid.value as? String, "OFF")
+            tapVisible(grid, in: app)
+            assertGridValue("ON", element: grid)
+            attachScreenshot("observation-display-settings-on")
             app.buttons["display.done"].tap()
+            let status = app.staticTexts["simulation.gridStatus"]
+            XCTAssertTrue(status.waitForExistence(timeout: 10))
+            attachScreenshot("simulation-grid-on")
+            // Reopen the real settings to verify the state persisted in this experiment.
+            tapVisible(display, in: app)
+            assertGridValue("ON", element: grid)
+            tapVisible(grid, in: app)
+            assertGridValue("OFF", element: grid)
+            app.buttons["display.done"].tap()
+            let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: status)
+            XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 10), .completed)
         }
         attachScreenshot("simulation-" + scenario)
         let guide = app.buttons["simulation.guide"]
@@ -109,6 +120,13 @@ final class PracticeNavigationTests: XCTestCase {
         tapVisible(highCapture, in: app)
         XCTAssertTrue(app.staticTexts["speed.comparison"].waitForExistence(timeout: 15))
         attachScreenshot("speed-comparison")
+    }
+
+    private func assertGridValue(_ expected: String, element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10))
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed,
+                       "Expected grid value \(expected), got \(String(describing: element.value))")
     }
 
     private func tapVisible(_ element: XCUIElement, in app: XCUIApplication) {

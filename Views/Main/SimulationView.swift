@@ -146,10 +146,17 @@ struct SimulationView: View {
                     .padding(.horizontal)
                     .foregroundStyle(.white)
 
-                    Text("今回の最高設定温度： " + ModelTemperature.formatted(Double(universe.peakTemperature)) + " K")
-                        .font(.caption)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal)
+                    HStack {
+                        Text("今回の最高設定温度： " + ModelTemperature.formatted(Double(universe.peakTemperature)) + " K")
+                        if observationDisplay.grid {
+                            Text("グリッド ON")
+                                .accessibilityIdentifier("simulation.gridStatus")
+                                .foregroundStyle(Color.cyan)
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal)
                     // 温度ゲージ
                     TemperatureGauge(universe: universe)
                         .padding(.horizontal)
