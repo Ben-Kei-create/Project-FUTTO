@@ -99,7 +99,7 @@ struct DuolingoMapView: View {
             appState.refreshProgress()
             if !hasSeenTutorial { showTutorial = true }
         }) { SettingsView() }
-        .sheet(isPresented: $showRecords) { ExperimentRecordsView(stages: stages, records: appState.records) }
+        .sheet(isPresented: $showRecords) { ExperimentRecordsView(stages: stages) }
         .sheet(isPresented: $showPractice, onDismiss: {
             if let selectedPractice {
                 appState.startPractice(selectedPractice)

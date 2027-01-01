@@ -331,4 +331,33 @@ final class FUTTOTests: XCTestCase {
         defaults.set(true, forKey: HapticPreference.key)
         XCTAssertTrue(HapticPreference.enabled(in: defaults))
     }
+
+    func testHistoryEditAndDeletePreserveProgressAndOtherRecords() throws {
+        let suite = "FUTTOTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = PersistenceManager(defaults: defaults)
+        var trace = TemperatureTrace(initialTemperature: 300)
+        trace.append(seconds: 1, kelvin: 600)
+        let first = ExperimentRecord(stageID: 0, initialTemperature: 300, finalTemperature: 600,
+                                     speedPrediction: .double, peakTemperature: 600,
+                                     observationNote: "before", temperatureTrace: trace)
+        let second = ExperimentRecord(stageID: 1, initialTemperature: 300, finalTemperature: 400)
+        XCTAssertTrue(store.saveResult(first, lastStageID: 99))
+        XCTAssertTrue(store.saveResult(second, lastStageID: 99))
+        let progress = store.unlockedStageIndex
+        let highest = store.highestTemp
+        XCTAssertTrue(store.updateObservationNote(id: first.id, note: " after "))
+        let updated = try XCTUnwrap(store.records.first(where: { $0.id == first.id }))
+        XCTAssertEqual(updated, first.replacingObservationNote("after"))
+        XCTAssertTrue(store.updateObservationNote(id: first.id, note: " "))
+        XCTAssertNil(store.records.first(where: { $0.id == first.id })?.observationNote)
+        XCTAssertFalse(store.updateObservationNote(id: UUID(), note: "missing"))
+        XCTAssertTrue(store.deleteRecord(id: first.id))
+        XCTAssertFalse(store.deleteRecord(id: first.id))
+        XCTAssertEqual(store.records, [second])
+        XCTAssertEqual(store.unlockedStageIndex, progress)
+        XCTAssertEqual(store.highestTemp, highest)
+        XCTAssertEqual(PersistenceManager(defaults: defaults).records, [second])
+    }
 }

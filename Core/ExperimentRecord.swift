@@ -35,6 +35,13 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         (temperatureTrace?.isValid(initial: initialTemperature, final: finalTemperature, peak: peakTemperature) ?? true)
     }
 
+    func replacingObservationNote(_ note: String?) -> Self {
+        Self(stageID: stageID, initialTemperature: initialTemperature,
+             finalTemperature: finalTemperature, id: id, date: date,
+             speedPrediction: speedPrediction, peakTemperature: peakTemperature,
+             observationNote: note, temperatureTrace: temperatureTrace)
+    }
+
     static let noteLimit = 200
 
     static func normalizedNote(_ note: String?) -> String? {

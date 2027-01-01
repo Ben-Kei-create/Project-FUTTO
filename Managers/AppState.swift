@@ -82,6 +82,22 @@ final class AppState {
     /// デバッグモード（全ステージ解放など）
     var isDebugMode: Bool = false
     
+    @discardableResult
+    func editRecordNote(id: UUID, note: String?) -> Bool {
+        guard PersistenceManager.shared.updateObservationNote(id: id, note: note) else { return false }
+        refreshProgress()
+        if lastRecord?.id == id { lastRecord = records.first(where: { $0.id == id }) }
+        return true
+    }
+
+    @discardableResult
+    func deleteRecord(id: UUID) -> Bool {
+        guard PersistenceManager.shared.deleteRecord(id: id) else { return false }
+        refreshProgress()
+        if lastRecord?.id == id { lastRecord = nil }
+        return true
+    }
+
     func refreshProgress() {
         records = PersistenceManager.shared.records
         unlockedStageIndex = PersistenceManager.shared.unlockedStageIndex

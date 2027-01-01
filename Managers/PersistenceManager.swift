@@ -38,6 +38,29 @@ final class PersistenceManager {
         return true
     }
 
+    /// Editing history must not change progression or the lifetime highest setting.
+    @discardableResult
+    func updateObservationNote(id: UUID, note: String?) -> Bool {
+        var current = records
+        guard let index = current.firstIndex(where: { $0.id == id }) else { return false }
+        current[index] = current[index].replacingObservationNote(note)
+        return writeHistory(current)
+    }
+
+    @discardableResult
+    func deleteRecord(id: UUID) -> Bool {
+        let current = records
+        guard current.contains(where: { $0.id == id }) else { return false }
+        return writeHistory(current.filter { $0.id != id })
+    }
+
+    private func writeHistory(_ records: [ExperimentRecord]) -> Bool {
+        guard records.allSatisfy({ $0.isValid }),
+              let encoded = try? JSONEncoder().encode(ExperimentRecord.sanitized(records)) else { return false }
+        defaults.set(encoded, forKey: recordKey)
+        return true
+    }
+
     func resetProgress() {
         defaults.removeObject(forKey: "highestTemp")
         defaults.removeObject(forKey: "unlockedStageIndex")

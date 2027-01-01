@@ -2,12 +2,17 @@ import SwiftUI
 
 struct ExperimentRecordsView: View {
     let stages: [TemperatureStage]
-    let records: [ExperimentRecord]
+    @Environment(AppState.self) private var appState
+    private var records: [ExperimentRecord] { appState.records }
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var firstID: UUID?
     @State private var secondID: UUID?
     @State private var traceRecord: ExperimentRecord?
+    @State private var editRecord: ExperimentRecord?
+    @State private var pendingDelete: ExperimentRecord?
+    @State private var showDeleteConfirmation = false
+    @State private var showError = false
 
     private var stageNames: [Int: String] {
         Dictionary(stages.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -50,6 +55,19 @@ struct ExperimentRecordsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(isSelected(record.id) ? .isSelected : [])
+                            HStack {
+                                Button("メモを編集", systemImage: "square.and.pencil") { editRecord = record }
+                                    .buttonStyle(.bordered)
+                                Spacer()
+                                Button(role: .destructive) {
+                                    pendingDelete = record
+                                    showDeleteConfirmation = true
+                                } label: {
+                                    Label("記録を削除", systemImage: "trash")
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                            .font(.caption)
                             if record.temperatureTrace != nil {
                                 Button("設定温度の推移を見る") { traceRecord = record }
                                     .font(.caption)
@@ -69,6 +87,26 @@ struct ExperimentRecordsView: View {
                             }}
                     }
                 }
+            }
+            .sheet(item: $editRecord) { record in
+                HistoryNoteEditor(note: record.observationNote ?? "") { updated in
+                    appState.editRecordNote(id: record.id, note: updated)
+                }
+            }
+            .alert("この記録を削除しますか？", isPresented: $showDeleteConfirmation, presenting: pendingDelete) { record in
+                Button("キャンセル", role: .cancel) { pendingDelete = nil }
+                Button("削除", role: .destructive) {
+                    if appState.deleteRecord(id: record.id) {
+                        if firstID == record.id { firstID = secondID; secondID = nil }
+                        if secondID == record.id { secondID = nil }
+                    } else { showError = true }
+                    pendingDelete = nil
+                }
+            } message: { _ in
+                Text("メモと設定温度の推移を含む、この履歴1件だけを削除します。進捗や過去の最高設定温度は変わりません。取り消しはできません。")
+            }
+            .alert("記録を変更できませんでした", isPresented: $showError) {
+                Button("閉じる", role: .cancel) {}
             }
             .searchable(text: $query, prompt: "ステージ名・番号")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } } }
