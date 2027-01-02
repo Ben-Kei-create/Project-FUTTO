@@ -28,6 +28,8 @@ struct DuolingoMapView: View {
     @State private var showPractice = false
     @State private var selectedPractice: PracticeScenario?
     @State private var showTutorial = false
+    @State private var showTutorialAfterSettings = false
+    @State private var tutorialPractice: PracticeScenario?
     @AppStorage("hasSeenTutorial") private var hasSeenTutorial = false
     
     // MARK: - Helper
@@ -81,6 +83,7 @@ struct DuolingoMapView: View {
                             .background(Color.white, in: Capsule())
                             .overlay(Capsule().strokeBorder(Color.black.opacity(0.18)))
                     }
+                    .accessibilityIdentifier("map.settings")
                 }
                 Button { showPractice = true } label: {
                     Label("自由実験", systemImage: "flask")
@@ -98,8 +101,13 @@ struct DuolingoMapView: View {
         .onAppear { if !hasSeenTutorial { showTutorial = true } }
         .sheet(isPresented: $showSettings, onDismiss: {
             appState.refreshProgress()
-            if !hasSeenTutorial { showTutorial = true }
-        }) { SettingsView() }
+            if showTutorialAfterSettings || !hasSeenTutorial {
+                showTutorialAfterSettings = false
+                showTutorial = true
+            }
+        }) {
+            SettingsView { showTutorialAfterSettings = true }
+        }
         .sheet(isPresented: $showRecords) { ExperimentRecordsView(stages: stages) }
         .sheet(isPresented: $showPractice, onDismiss: {
             if let selectedPractice {
@@ -109,8 +117,17 @@ struct DuolingoMapView: View {
         }) {
             PracticeScenarioView { selectedPractice = $0 }
         }
-        .fullScreenCover(isPresented: $showTutorial) {
-            TutorialView(isPresented: $showTutorial)
+        .fullScreenCover(isPresented: $showTutorial, onDismiss: {
+            if let scenario = tutorialPractice {
+                tutorialPractice = nil
+                appState.startPractice(scenario)
+            }
+        }) {
+            TutorialView { scenario in
+                tutorialPractice = scenario
+                hasSeenTutorial = true
+                showTutorial = false
+            }
         }
     }
 }

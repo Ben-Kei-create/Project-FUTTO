@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 設定画面
 struct SettingsView: View {
+    var onTutorialRequested: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @State private var soundEnabled = AudioEngine.shared.isEnabled
     @State private var showResetAlert = false
@@ -46,13 +47,15 @@ struct SettingsView: View {
                     }
                     
                     Button {
-                        UserDefaults.standard.set(false, forKey: "hasSeenTutorial")
+                        onTutorialRequested()
+                        dismiss()
                     } label: {
                         HStack {
                             Image(systemName: "questionmark.circle")
                             Text("チュートリアルを再表示")
                         }
                     }
+                    .accessibilityIdentifier("settings.tutorial")
                 }
                 
                 // アプリ情報

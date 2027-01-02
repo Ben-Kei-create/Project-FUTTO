@@ -137,6 +137,41 @@ final class ExperimentHistoryTests: XCTestCase {
         assertCount("4 / 4件", in: app)
     }
 
+    func testTutorialPreviewStartsUnscoredClassroomPractice() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-hasSeenTutorial", "YES"]
+        app.launchEnvironment["FUTTO_UI_HISTORY_FIXTURE"] = UUID().uuidString
+        app.launch()
+        tapVisible(app.buttons["map.settings"], in: app)
+        tapVisible(app.buttons["settings.tutorial"], in: app)
+        let title = app.staticTexts["tutorial.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        XCTAssertEqual(title.label, "温度を操作する")
+        tapVisible(app.buttons["tutorial.next"], in: app)
+        XCTAssertEqual(title.label, "変化を比べて考える")
+        tapVisible(app.buttons["tutorial.back"], in: app)
+        XCTAssertEqual(title.label, "温度を操作する")
+        tapVisible(app.buttons["tutorial.next"], in: app)
+        tapVisible(app.buttons["tutorial.next"], in: app)
+        XCTAssertEqual(title.label, "模型と実物を区別する")
+        XCTAssertTrue(app.buttons["tutorial.map"].exists)
+        attachScreenshot("tutorial-sample-choice")
+        tapVisible(app.buttons["tutorial.sample"], in: app)
+        XCTAssertTrue(app.staticTexts["simulation.practiceBanner"].waitForExistence(timeout: 20))
+        tapVisible(app.buttons["simulation.guide"], in: app)
+        XCTAssertTrue(app.staticTexts["guide.speed"].waitForExistence(timeout: 15))
+        attachScreenshot("tutorial-speed-guide")
+        tapVisible(app.buttons["guide.close"], in: app)
+        tapVisible(app.buttons["simulation.finish"], in: app)
+        XCTAssertTrue(app.staticTexts["result.practiceBanner"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.staticTexts["result.saved"].exists)
+        XCTAssertFalse(app.buttons["result.nextStage"].exists)
+        tapVisible(app.buttons["result.back"], in: app)
+        openHistory(app)
+        assertCount("2 / 2件", in: app)
+    }
+
     private func assertCount(_ expected: String, in app: XCUIApplication) {
         let count = app.staticTexts["history.filter.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 10))

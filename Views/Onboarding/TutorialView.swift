@@ -1,139 +1,98 @@
 import SwiftUI
 
-/// 初回起動時のチュートリアルビュー
+/// Onboarding choices are deliberately separate from the saved stage progression.
 struct TutorialView: View {
-    @Binding var isPresented: Bool
-    @State private var animatingFinger = false
+    let onComplete: (PracticeScenario?) -> Void
     @State private var currentStep = 0
-    
-    let steps = [
-        TutorialStep(
-            icon: "hand.tap.fill",
-            title: "画面をタップして加熱せよ",
-            description: "画面をタップすると、模型で指定した温度が上がります。"
-        ),
-        TutorialStep(
-            icon: "thermometer.medium",
-            title: "温度を観察しよう",
-            description: "温度に応じて粒子の表示速度を調節します。実測速度ではありません。"
-        ),
-        TutorialStep(
-            icon: "drop.fill",
-            title: "相転移を体験",
-            description: "物質の状態をイメージした演出です。実際の相は物質と圧力にも依存します。"
-        )
+
+    private let steps = [
+        TutorialStep(icon: "hand.tap.fill", title: "温度を操作する",
+                     description: "粒子が見えている場所をタップすると設定温度が50 K上がります。−10 K、+10 Kや温度ゲージでも調整でき、一時停止で観察できます。"),
+        TutorialStep(icon: "thermometer.medium", title: "変化を比べて考える",
+                     description: "同じ質量のモデルで温度を変え、粒子の速さや分布を比べましょう。0 Kで止まるのは古典模型の表現で、実物には量子的なゼロ点運動が残り得ます。"),
+        TutorialStep(icon: "flask.fill", title: "模型と実物を区別する",
+                     description: "画面の速度は実測の分子速度ではなく、相は物質と圧力にも依存します。はじめは自由実験で予想、観察、考察を体験できます。自由実験は記録・ステージ解放に影響しません。")
     ]
-    
+
     var body: some View {
-        ZStack {
-            // 半透明の背景
-            Color.black.opacity(0.85)
-                .ignoresSafeArea()
-            
-            VStack(spacing: 40) {
-                Spacer()
-                
-                // アイコン
-                Image(systemName: steps[currentStep].icon)
-                    .font(.system(size: 80))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [.blue, .cyan, .orange, .red],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .scaleEffect(animatingFinger ? 1.2 : 1.0)
-                    .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: animatingFinger)
-                
-                // タイトル
-                Text(steps[currentStep].title)
-                    .font(.title)
-                    .fontWeight(.bold)
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                
-                // 説明文
-                Text(steps[currentStep].description)
-                    .font(.body)
-                    .foregroundColor(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 40)
-                
-                Spacer()
-                
-                // ページインジケーター
-                HStack(spacing: 8) {
-                    ForEach(0..<steps.count, id: \.self) { index in
-                        Circle()
-                            .fill(index == currentStep ? Color.white : Color.white.opacity(0.3))
-                            .frame(width: 8, height: 8)
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                HStack {
+                    Text("FUTTO はじめの一歩")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text("\(currentStep + 1) / \(steps.count)")
+                        .font(.subheadline.monospacedDigit())
+                        .accessibilityIdentifier("tutorial.progress")
                 }
-                .padding(.bottom, 20)
-                
-                // ボタン
-                if currentStep < steps.count - 1 {
-                    Button(action: {
-                        withAnimation {
-                            currentStep += 1
-                        }
-                    }) {
-                        Text("次へ")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    colors: [.blue, .purple],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .cornerRadius(15)
-                            .padding(.horizontal, 40)
+                .foregroundStyle(.secondary)
+                ProgressView(value: Double(currentStep + 1), total: Double(steps.count))
+                    .tint(.cyan)
+
+                VStack(alignment: .leading, spacing: 16) {
+                    Image(systemName: steps[currentStep].icon)
+                        .font(.system(size: 54))
+                        .foregroundStyle(.cyan)
+                        .accessibilityHidden(true)
+                    Text(steps[currentStep].title)
+                        .font(.largeTitle.bold())
+                        .accessibilityIdentifier("tutorial.title")
+                    Text(steps[currentStep].description)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(22)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
+
+                if currentStep == steps.count - 1 {
+                    Text("まずは温度と速さの関係（3〜5分）")
+                        .font(.headline)
+                    Text("300 Kと1200 Kを同じ条件で観察しよう。授業ガイドで予想から始めます。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Button { onComplete(.speed) } label: {
+                        Label("自由実験から試す", systemImage: "flask")
+                            .frame(maxWidth: .infinity, minHeight: 44)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("tutorial.sample")
+                    Button { onComplete(nil) } label: {
+                        Text("マップへ進む").frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("tutorial.map")
                 } else {
-                    Button(action: {
-                        isPresented = false
-                        UserDefaults.standard.set(true, forKey: "hasSeenTutorial")
-                    }) {
-                        Text("始める")
-                            .font(.headline)
-                            .fontWeight(.bold)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(
-                                    colors: [.orange, .red],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .cornerRadius(15)
-                            .padding(.horizontal, 40)
+                    Button { currentStep += 1 } label: {
+                        Text("次へ").frame(maxWidth: .infinity, minHeight: 44)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("tutorial.next")
                 }
-                
-                Spacer()
+                if currentStep > 0 {
+                    Button { currentStep -= 1 } label: {
+                        Label("戻る", systemImage: "chevron.left").frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("tutorial.back")
+                }
             }
+            .padding(24)
+            .frame(maxWidth: 580)
+            .frame(maxWidth: .infinity)
         }
-        .onAppear {
-            animatingFinger = true
-        }
+        .background(Color.black.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .interactiveDismissDisabled()
     }
 }
 
-/// チュートリアルステップ
-struct TutorialStep {
+private struct TutorialStep {
     let icon: String
     let title: String
     let description: String
 }
 
 #Preview {
-    TutorialView(isPresented: .constant(true))
+    TutorialView { _ in }
 }
