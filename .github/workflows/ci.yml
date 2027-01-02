@@ -16,16 +16,30 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/xcodegen" rev-parse HEAD)" = 21ac9944b0ab546a07422dbed86f33dd2ebd76f8
           swift build --package-path "$RUNNER_TEMP/xcodegen" -c release
           "$RUNNER_TEMP/xcodegen/.build/release/xcodegen" generate --spec project.yml
+      - name: Select and boot iOS Simulator
+        timeout-minutes: 5
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; candidates=[d["udid"] for runtime in sorted(devices,reverse=True) if "iOS" in runtime for d in devices[runtime] if d["isAvailable"] and d["name"].startswith("iPhone")]; print(candidates[0] if candidates else "")')
+          test -n "$DEVICE"
+          echo "FUTTO_SIMULATOR_ID=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$DEVICE" -b
       - name: Run iOS model tests
         run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; candidates=[d["udid"] for runtime in sorted(devices,reverse=True) if "iOS" in runtime for d in devices[runtime] if d["isAvailable"] and d["name"].startswith("iPhone")]; print(candidates[0] if candidates else "")')
-          test -n "$DEVICE"
-          xcodebuild -project FUTTO.xcodeproj -scheme FUTTO -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" CODE_SIGNING_ALLOWED=NO -only-testing:FUTTOTests test
+          xcodebuild -project FUTTO.xcodeproj -scheme FUTTO -configuration Debug -destination "platform=iOS Simulator,id=$FUTTO_SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:FUTTOTests test
+      - name: Wait for simulator before UI tests
+        timeout-minutes: 5
+        run: xcrun simctl bootstatus "$FUTTO_SIMULATOR_ID" -b
       - name: Run iOS practice navigation UI tests
         run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; devices=json.load(sys.stdin)["devices"]; candidates=[d["udid"] for runtime in sorted(devices,reverse=True) if "iOS" in runtime for d in devices[runtime] if d["isAvailable"] and d["name"].startswith("iPhone")]; print(candidates[0] if candidates else "")')
-          test -n "$DEVICE"
-          xcodebuild -project FUTTO.xcodeproj -scheme FUTTO -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:FUTTOUITests -resultBundlePath FUTTO-UI.xcresult test
+          xcodebuild -project FUTTO.xcodeproj -scheme FUTTO -configuration Debug -destination "platform=iOS Simulator,id=$FUTTO_SIMULATOR_ID" CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO -only-testing:FUTTOUITests -resultBundlePath FUTTO-UI.xcresult test
+      - name: Capture simulator diagnostics on failure
+        if: failure()
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices
+          xcrun simctl list runtimes
       - name: Preserve UI test results and screenshots
         if: always()
         uses: actions/upload-artifact@v4
