@@ -453,4 +453,33 @@ final class FUTTOTests: XCTestCase {
         XCTAssertNil(StageContinuation.nextID(after: last, saved: true, practice: false, unlockedThrough: 99, bundledIDs: ids))
     }
 
+    func testHistoryExportCSVAndJSONPreserveBoundedSnapshot() throws {
+        let date = Date(timeIntervalSinceReferenceDate: 12345.125)
+        var trace = TemperatureTrace(initialTemperature: 300)
+        trace.append(seconds: 1, kelvin: 600)
+        let first = ExperimentRecord(stageID: 2, initialTemperature: 300, finalTemperature: 600,
+            date: date, speedPrediction: .double, peakTemperature: 600,
+            observationNote: "=SUM(1,2)\n日本語\"引用\"", temperatureTrace: trace)
+        let legacy = ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: 300, date: date)
+        let snapshot = [first, legacy]
+        let names = [2: "実験, A", 0: "氷", 99: "対象外"]
+        let json = try HistoryExport.data(snapshot, stageNames: names, format: .json)
+        let decoded = try JSONDecoder().decode(HistoryExportEnvelope.self, from: json)
+        XCTAssertEqual(decoded.records, snapshot)
+        XCTAssertEqual(decoded.schemaVersion, 1)
+        XCTAssertEqual(decoded.temperatureUnit, "K")
+        XCTAssertEqual(decoded.recordKind, HistoryExport.recordKind)
+        XCTAssertEqual(decoded.stageNames, ["2": "実験, A", "0": "氷"])
+        let csv = try XCTUnwrap(String(data: HistoryExport.data(snapshot, stageNames: names, format: .csv), encoding: .utf8))
+        XCTAssertTrue(csv.contains("peak_configured_K"))
+        XCTAssertTrue(csv.contains("\"実験, A\""))
+        XCTAssertTrue(csv.contains("\"'=SUM(1,2)\n日本語\"\"引用\"\"\""))
+        XCTAssertTrue(csv.contains("\"300.0\",\"600.0\",\"600.0\",\"double\""))
+        XCTAssertTrue(csv.contains("\"0.0\",\"300.0\",\"\",\"\",\"\",\"\",\"\""))
+        XCTAssertTrue(csv.hasSuffix("\r\n"))
+        XCTAssertThrowsError(try HistoryExport.data([], stageNames: names, format: .csv))
+        XCTAssertThrowsError(try HistoryExport.data([first, first], stageNames: names, format: .json))
+        XCTAssertThrowsError(try HistoryExport.data([ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: -.infinity)], stageNames: names, format: .json))
+    }
+
 }

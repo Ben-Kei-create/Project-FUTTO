@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ExperimentRecordsView: View {
     let stages: [TemperatureStage]
@@ -26,6 +27,12 @@ struct ExperimentRecordsView: View {
     @State private var pendingDelete: ExperimentRecord?
     @State private var showDeleteConfirmation = false
     @State private var showError = false
+    @State private var showExportOptions = false
+    @State private var exportRecords: [ExperimentRecord] = []
+    @State private var exportFormat: HistoryExportFormat = .csv
+    @State private var exportDocument: HistoryExportDocument?
+    @State private var showFileExporter = false
+    @State private var showExportError = false
 
     private var stageNames: [Int: String] {
         Dictionary(stages.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -107,6 +114,48 @@ struct ExperimentRecordsView: View {
                 }
             }
             .navigationTitle("実験記録")
+            .sheet(isPresented: $showExportOptions, onDismiss: {
+                if exportDocument != nil { showFileExporter = true }
+                else { exportRecords = [] }
+            }) {
+                NavigationStack {
+                    List {
+                        Section {
+                            Text("表示中の \(exportRecords.count) 件を書き出します。絞り込みを解除すると全記録を対象にできます。")
+                                .accessibilityIdentifier("history.export.count")
+                            Text("設定温度の記録であり実測値ではありません。観察メモや日時も含みます。保存先を自分で選んでください。")
+                                .font(.caption)
+                        }
+                        Section("形式") {
+                            ForEach(HistoryExportFormat.allCases) { format in
+                                Button(format.title) { prepareExport(format) }
+                                    .accessibilityIdentifier("history.export." + format.rawValue)
+                            }
+                            Text("CSVは一覧項目（軌跡は点数・欠けの有無のみ）、JSONは軌跡・メモの原文を含みます。CSVでは表計算の数式と解釈されないよう一部文字列の先頭にアポストロフィを付けます。")
+                                .font(.caption)
+                        }
+                    }
+                    .navigationTitle("記録を書き出す")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("キャンセル") { showExportOptions = false }
+                                .accessibilityIdentifier("history.export.cancel")
+                        }
+                    }
+                }
+            }
+            .fileExporter(isPresented: $showFileExporter, document: exportDocument,
+                          contentType: exportFormat.contentType, defaultFilename: "FUTTO-experiments") { result in
+                exportDocument = nil
+                exportRecords = []
+                if case .failure(let error) = result, !((error as NSError).domain == NSCocoaErrorDomain && (error as NSError).code == NSUserCancelledError) {
+                    showExportError = true
+                }
+            }
+            .alert("記録を書き出せませんでした", isPresented: $showExportError) {
+                Button("閉じる", role: .cancel) {}
+            }
             .sheet(item: $filterPicker) { picker in
                 NavigationStack {
                     List {
@@ -169,7 +218,33 @@ struct ExperimentRecordsView: View {
                 Button("閉じる", role: .cancel) {}
             }
             .searchable(text: $query, prompt: "ステージ名・番号・メモ")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        exportDocument = nil
+                        exportRecords = visibleRecords
+                        showExportOptions = true
+                    } label: {
+                        Label("書き出す", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(visibleRecords.isEmpty)
+                    .accessibilityIdentifier("history.export")
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } }
+            }
+        }
+    }
+
+    private func prepareExport(_ format: HistoryExportFormat) {
+        do {
+            let data = try HistoryExport.data(exportRecords, stageNames: stageNames, format: format)
+            exportFormat = format
+            exportDocument = HistoryExportDocument(data: data)
+            showExportOptions = false
+        } catch {
+            exportDocument = nil
+            showExportOptions = false
+            showExportError = true
         }
     }
 
