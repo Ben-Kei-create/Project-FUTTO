@@ -65,6 +65,7 @@ final class PracticeNavigationTests: XCTestCase {
             let hidden = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: status)
             XCTAssertEqual(XCTWaiter.wait(for: [hidden], timeout: 10), .completed)
         }
+        if scenario == "phase" { verifyPlasmaSchematic(app) }
         attachScreenshot("simulation-" + scenario)
         let guide = app.buttons["simulation.guide"]
         XCTAssertTrue(guide.waitForExistence(timeout: 10))
@@ -92,6 +93,28 @@ final class PracticeNavigationTests: XCTestCase {
         XCTAssertTrue(back.isHittable)
         back.tap()
         XCTAssertTrue(entry.waitForExistence(timeout: 15))
+    }
+
+    private func verifyPlasmaSchematic(_ app: XCUIApplication) {
+        tapVisible(app.buttons["simulation.phaseLesson"], in: app)
+        let heading = app.staticTexts["phase.plasma.heading"]
+        XCTAssertTrue(heading.waitForExistence(timeout: 15))
+        for _ in 0..<3 {
+            if heading.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(heading.isHittable)
+        attachScreenshot("plasma-schematic-heading")
+        let balance = app.staticTexts["phase.plasma.balance"]
+        for _ in 0..<4 {
+            if balance.exists && balance.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(balance.waitForExistence(timeout: 10))
+        XCTAssertTrue(balance.isHittable)
+        XCTAssertTrue(balance.label.contains("+4 − 4 = 0"))
+        attachScreenshot("plasma-charge-schematic")
+        tapVisible(app.buttons["phase.lesson.close"], in: app)
     }
 
     private func verifySpeedObservationSequence(_ app: XCUIApplication) {

@@ -131,6 +131,7 @@ struct SimulationView: View {
                             showDistribution = true
                         }
                         Button("相の学習", systemImage: "circle.grid.3x3.fill") { showPhaseLesson = true }
+                            .accessibilityIdentifier("simulation.phaseLesson")
                     }
                     .font(.caption)
                     .buttonStyle(.bordered)

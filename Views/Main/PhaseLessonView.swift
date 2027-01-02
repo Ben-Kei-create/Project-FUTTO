@@ -19,6 +19,7 @@ struct PhaseLessonView: View {
                     .pickerStyle(.segmented)
                     arrangementDiagram
                     Text(arrangement.explanation)
+                    plasmaCard
                     VStack(alignment: .leading, spacing: 8) {
                         Text("相が変化するとき").font(.headline)
                         Text("一定圧力で純物質の固体と液体が平衡にあるとき、熱を加えて融けている間は融点付近に保たれます。相の変化に必要なエネルギーを潜熱といいます。")
@@ -48,7 +49,7 @@ struct PhaseLessonView: View {
                 }.padding()
             }
             .navigationTitle("相の学習")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { dismiss() }.accessibilityIdentifier("phase.lesson.close") } }
         }
     }
 
@@ -70,6 +71,55 @@ struct PhaseLessonView: View {
         .frame(height: 150)
         .accessibilityLabel(arrangement.title + "の粒子模式図")
         .accessibilityValue(arrangement.explanation)
+    }
+
+    private var plasmaCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("プラズマ：電離した粒子").font(.headline)
+                .accessibilityIdentifier("phase.plasma.heading")
+            Text("原子から電子が離れると、正イオンと自由電子が生じます。電離が一部だけの場合は中性の原子も残ります。")
+            GeometryReader { geometry in
+                ZStack {
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(Color.secondary, lineWidth: 1)
+                    ForEach(PlasmaSchematic.marks.indices, id: \.self) { index in
+                        let mark = PlasmaSchematic.marks[index]
+                        plasmaGlyph(mark.symbol)
+                            .position(x: CGFloat(mark.position.x) * geometry.size.width,
+                                      y: CGFloat(mark.position.y) * geometry.size.height)
+                    }
+                }
+            }
+            .frame(height: 164)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("部分的に電離した気体の模式図")
+            .accessibilityValue("中性の原子4個、正イオン4個、自由電子4個。全体の正味電荷は0の例。")
+            ForEach(PlasmaSymbol.allCases) { symbol in
+                HStack {
+                    plasmaGlyph(symbol).accessibilityHidden(true)
+                    Text(symbol.title + " " + String(PlasmaSchematic.count(symbol)) + "個")
+                    Spacer(minLength: 0)
+                }
+            }
+            Text("電荷の合計：+4 − 4 = 0（電気素量を1とした例）")
+                .font(.subheadline.bold())
+                .accessibilityIdentifier("phase.plasma.balance")
+            Text("全体としてほぼ中性でも、荷電粒子は電磁場と相互作用します。この図の数・大きさ・間隔・電離割合は例示であり、実測値ではありません。実験画面は電離や電磁場の効果を計算していません。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func plasmaGlyph(_ symbol: PlasmaSymbol) -> some View {
+        let tint: Color = symbol == .ion ? .orange : symbol == .electron ? .cyan : .secondary
+        return Text(symbol.glyph)
+            .font(.system(size: 14, weight: .bold, design: .monospaced))
+            .foregroundStyle(.primary)
+            .frame(width: 26, height: 26)
+            .background(tint.opacity(0.18), in: Circle())
+            .overlay(Circle().strokeBorder(tint, lineWidth: 1.5))
     }
 
     private func questionCard(_ question: PhaseQuestion) -> some View {

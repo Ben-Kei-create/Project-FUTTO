@@ -179,6 +179,22 @@ final class FUTTOTests: XCTestCase {
         }
     }
 
+    func testPlasmaSchematicChargeAndLegend() {
+        XCTAssertEqual(PlasmaSchematic.marks.count, 12)
+        for symbol in PlasmaSymbol.allCases {
+            XCTAssertEqual(PlasmaSchematic.count(symbol), 4)
+        }
+        XCTAssertEqual(PlasmaSymbol.neutral.charge, 0)
+        XCTAssertEqual(PlasmaSymbol.ion.charge, 1)
+        XCTAssertEqual(PlasmaSymbol.electron.charge, -1)
+        XCTAssertEqual(PlasmaSchematic.netCharge, 0)
+        XCTAssertTrue(PlasmaSchematic.marks.allSatisfy {
+            (0.1...0.9).contains($0.position.x) && (0.1...0.9).contains($0.position.y)
+        })
+        XCTAssertEqual(Set(PlasmaSymbol.allCases.map(\.glyph)).count, 3)
+        XCTAssertEqual(PhaseQuestion.all.first(where: { $0.id == 4 })?.answer, 1)
+    }
+
     func testPracticeDoesNotModifyUnlockedStagesOrHistory() {
         let state = AppState()
         let oldProgress = PersistenceManager.shared.unlockedStageIndex
