@@ -11,9 +11,10 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
     /// Nil for records created before tracking the full experiment.
     let peakTemperature: Double?
     let observationNote: String?
+    let missions: [MissionResult]?
 
     init(stageID: Int, initialTemperature: Double, finalTemperature: Double,
-         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil) {
+         id: UUID = UUID(), date: Date = Date(), speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil, missions: [MissionResult]? = nil) {
         self.stageID = stageID
         self.initialTemperature = initialTemperature
         self.finalTemperature = finalTemperature
@@ -22,6 +23,7 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         self.speedPrediction = speedPrediction
         self.peakTemperature = peakTemperature
         self.observationNote = Self.normalizedNote(observationNote)
+        self.missions = missions?.isEmpty == true ? nil : missions
     }
 
     var isValid: Bool {
@@ -29,7 +31,7 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         ModelTemperature.isValid(initialTemperature) &&
         ModelTemperature.isValid(finalTemperature) &&
         date.timeIntervalSinceReferenceDate.isFinite &&
-        validPeak && (observationNote?.count ?? 0) <= Self.noteLimit
+        validPeak && (observationNote?.count ?? 0) <= Self.noteLimit && validMissions
     }
 
     static let noteLimit = 200
@@ -38,6 +40,11 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         guard let note else { return nil }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : String(trimmed.prefix(noteLimit))
+    }
+
+    private var validMissions: Bool {
+        guard let missions else { return true }
+        return missions.allSatisfy { $0.isValid } && Set(missions.map(\.id)).count == missions.count
     }
 
     private var validPeak: Bool {

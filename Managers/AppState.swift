@@ -42,9 +42,9 @@ final class AppState {
     }
     
     /// 実験終了（リザルトへ）
-    func finishSimulation(finalTemp: Double, speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil) {
+    func finishSimulation(finalTemp: Double, speedPrediction: SpeedPrediction? = nil, peakTemperature: Double? = nil, observationNote: String? = nil, missions: [MissionResult]? = nil) {
         guard case .simulation(let stage) = currentScreen, ModelTemperature.isValid(finalTemp) else { return }
-        let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp, speedPrediction: speedPrediction, peakTemperature: peakTemperature, observationNote: observationNote)
+        let record = ExperimentRecord(stageID: stage.id, initialTemperature: Double(stage.temperature), finalTemperature: finalTemp, speedPrediction: speedPrediction, peakTemperature: peakTemperature, observationNote: observationNote, missions: missions)
         guard record.isValid else { return }
         if !isDebugMode {
             let lastID = StageDataLoader.loadStages().map(\.id).max() ?? 0

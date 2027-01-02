@@ -44,6 +44,9 @@ struct ResultOverlayView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal)
                     }
+                    ForEach(record.missions ?? []) { mission in
+                        Text(mission.summary).font(.caption)
+                    }
                     if let prediction = record.speedPrediction {
                         Text("予想： " + prediction.title + " ／ モデルの比較：約2倍")
                             .font(.caption)
