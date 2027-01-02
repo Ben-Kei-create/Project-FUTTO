@@ -114,6 +114,15 @@ final class PracticeNavigationTests: XCTestCase {
         XCTAssertTrue(balance.isHittable)
         XCTAssertTrue(balance.label.contains("+4 − 4 = 0"))
         attachScreenshot("plasma-charge-schematic")
+        let wrong = app.buttons["phase.quiz.choice.0.0"]
+        tapVisible(wrong, in: app)
+        let feedback = app.staticTexts["phase.quiz.feedback"]
+        XCTAssertTrue(feedback.waitForExistence(timeout: 10))
+        XCTAssertTrue(feedback.label.contains("静止とは限りません"))
+        attachScreenshot("phase-answer-feedback")
+        tapVisible(app.buttons["phase.quiz.next"], in: app)
+        XCTAssertTrue(app.buttons["phase.quiz.choice.1.0"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.staticTexts["phase.quiz.progress"].label, "問題 2 / 8")
         tapVisible(app.buttons["phase.lesson.close"], in: app)
     }
 

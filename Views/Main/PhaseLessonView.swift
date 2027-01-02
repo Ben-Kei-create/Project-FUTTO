@@ -2,7 +2,7 @@ import SwiftUI
 
 struct PhaseLessonView: View {
     @State private var arrangement = ParticleArrangement.solid
-    @State private var responses: [Int: Int] = [:]
+    @State private var quiz = PhaseQuizSession()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -33,15 +33,36 @@ struct PhaseLessonView: View {
                     .padding()
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
                     Text("確認問題").font(.title3.bold())
-                    ForEach(PhaseQuestion.all) { question in
+                    if let question = quiz.current {
+                        Text("問題 \(quiz.index + 1) / \(PhaseQuestion.all.count)")
+                            .font(.subheadline.bold())
+                            .accessibilityIdentifier("phase.quiz.progress")
+                        ProgressView(value: Double(quiz.index + 1), total: Double(PhaseQuestion.all.count))
                         questionCard(question)
-                    }
-                    if responses.count == PhaseQuestion.all.count {
-                        let correct = PhaseQuestion.all.filter { item in
-                            responses[item.id].map { item.isCorrect($0) } ?? false
-                        }.count
-                        Text("正解：\(correct) / \(PhaseQuestion.all.count)").font(.headline)
-                        Button("もう一度挑戦") { responses.removeAll() }.buttonStyle(.bordered)
+                        if quiz.selected != nil {
+                            Button(quiz.index == PhaseQuestion.all.count - 1 ? "結果を見る" : "次の問題へ") {
+                                quiz.advance()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("phase.quiz.next")
+                        }
+                    } else {
+                        Text("正解：\(quiz.correctCount) / \(PhaseQuestion.all.count)").font(.headline)
+                        if !quiz.missedQuestions.isEmpty {
+                            Text("振り返り").font(.headline)
+                            ForEach(quiz.missedQuestions) { question in
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text(question.prompt).font(.subheadline.bold())
+                                    Text("正解：" + question.choices[question.answer]).font(.subheadline)
+                                    if let choice = quiz.responses[question.id], let feedback = question.feedback(for: choice) {
+                                        Text(feedback).font(.caption)
+                                    }
+                                    Text(question.explanation).font(.caption)
+                                }
+                            }
+                        }
+                        Button("もう一度挑戦") { quiz.restart() }.buttonStyle(.bordered)
+                            .accessibilityIdentifier("phase.quiz.restart")
                     }
                     Text("回答はこの教材を開いている間だけ保持されます。ステージの解放・実験記録には影響しません。")
                         .font(.caption)
@@ -127,25 +148,30 @@ struct PhaseLessonView: View {
             Text(question.prompt).font(.headline)
             ForEach(question.choices.indices, id: \.self) { index in
                 Button {
-                    if responses[question.id] == nil { responses[question.id] = index }
+                    quiz.answer(index)
                 } label: {
                     HStack {
                         Text(question.choices[index])
                             .multilineTextAlignment(.leading)
                         Spacer()
-                        if responses[question.id] == index {
+                        if quiz.selected == index {
                             Image(systemName: question.isCorrect(index) ? "checkmark.circle" : "xmark.circle")
                         }
                     }.padding(10)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 8))
                 }
                 .buttonStyle(.plain)
-                .disabled(responses[question.id] != nil)
-                .accessibilityAddTraits(responses[question.id] == index ? .isSelected : [])
+                .disabled(quiz.selected != nil)
+                .accessibilityAddTraits(quiz.selected == index ? .isSelected : [])
+                .accessibilityIdentifier("phase.quiz.choice.\(question.id).\(index)")
             }
-            if let response = responses[question.id] {
+            if let response = quiz.selected {
                 Text(question.isCorrect(response) ? "正解" : "正解：" + question.choices[question.answer])
                     .font(.headline)
+                if let feedback = question.feedback(for: response) {
+                    Text(feedback).font(.subheadline.bold())
+                        .accessibilityIdentifier("phase.quiz.feedback")
+                }
                 Text(question.explanation).font(.subheadline)
             }
         }

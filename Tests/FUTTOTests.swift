@@ -195,6 +195,35 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(PhaseQuestion.all.first(where: { $0.id == 4 })?.answer, 1)
     }
 
+    func testPhaseQuizSingleAnswerAndFeedback() throws {
+        var quiz = PhaseQuizSession()
+        XCTAssertEqual(PhaseQuestion.all.count, 8)
+        XCTAssertFalse(quiz.advance())
+        XCTAssertFalse(quiz.answer(-1))
+        for question in PhaseQuestion.all {
+            XCTAssertEqual(quiz.current?.id, question.id)
+            XCTAssertEqual(question.feedback.count, question.choices.count)
+            XCTAssertEqual(Set(question.feedback).count, question.choices.count)
+            XCTAssertTrue(question.feedback.allSatisfy { !$0.isEmpty })
+            XCTAssertNil(question.feedback(for: -1))
+            let wrong = try XCTUnwrap(question.choices.indices.first(where: { !question.isCorrect($0) }))
+            let choice = question.id == 0 ? wrong : question.answer
+            XCTAssertTrue(quiz.answer(choice))
+            XCTAssertFalse(quiz.answer(question.answer))
+            XCTAssertEqual(quiz.selected, choice)
+            XCTAssertTrue(quiz.advance())
+        }
+        XCTAssertTrue(quiz.isComplete)
+        XCTAssertEqual(quiz.correctCount, 7)
+        XCTAssertEqual(quiz.missedQuestions.map(\.id), [0])
+        XCTAssertFalse(quiz.advance())
+        XCTAssertFalse(quiz.answer(0))
+        quiz.restart()
+        XCTAssertEqual(quiz.index, 0)
+        XCTAssertTrue(quiz.responses.isEmpty)
+        XCTAssertNil(quiz.selected)
+    }
+
     func testPracticeDoesNotModifyUnlockedStagesOrHistory() {
         let state = AppState()
         let oldProgress = PersistenceManager.shared.unlockedStageIndex
