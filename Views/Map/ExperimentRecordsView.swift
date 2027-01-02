@@ -6,6 +6,7 @@ struct ExperimentRecordsView: View {
     private var records: [ExperimentRecord] { appState.records }
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var filter = HistoryFilter()
     @State private var firstID: UUID?
     @State private var secondID: UUID?
     @State private var traceRecord: ExperimentRecord?
@@ -18,7 +19,7 @@ struct ExperimentRecordsView: View {
         Dictionary(stages.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
     }
     private var visibleRecords: [ExperimentRecord] {
-        ExperimentRecord.matching(records, query: query, stageNames: stageNames)
+        filter.matching(records, query: query, stageNames: stageNames)
     }
 
     var body: some View {
@@ -28,6 +29,40 @@ struct ExperimentRecordsView: View {
                     Text("画面で設定した温度の記録です。物理実験の測定結果ではありません。新しい順に最大100件。")
                         .font(.caption)
                 }
+                Section("表示する記録") {
+                    Menu {
+                        ForEach(HistoryTemperatureFilter.allCases) { option in
+                            Button { filter.temperature = option } label: {
+                                if filter.temperature == option { Label(option.title, systemImage: "checkmark") }
+                                else { Text(option.title) }
+                            }
+                        }
+                    } label: {
+                        LabeledContent("終了設定温度", value: filter.temperature.title)
+                    }
+                    .accessibilityIdentifier("history.filter.temperature")
+                    Menu {
+                        ForEach(HistoryDateFilter.allCases) { option in
+                            Button { filter.date = option } label: {
+                                if filter.date == option { Label(option.title, systemImage: "checkmark") }
+                                else { Text(option.title) }
+                            }
+                        }
+                    } label: {
+                        LabeledContent("日時", value: filter.date.title)
+                    }
+                    .accessibilityIdentifier("history.filter.date")
+                    HStack {
+                        Text("\(visibleRecords.count) / \(records.count)件")
+                            .accessibilityIdentifier("history.filter.count")
+                        Spacer()
+                        if filter.temperature != .all || filter.date != .all || !query.isEmpty {
+                            Button("絞り込み解除") { filter = HistoryFilter(); query = "" }
+                                .accessibilityIdentifier("history.filter.clear")
+                        }
+                    }
+                    .font(.caption)
+                }
                 if let first = records.first(where: { $0.id == firstID }),
                    let second = records.first(where: { $0.id == secondID }), first.id != second.id {
                     Section("2件の比較") {
@@ -35,7 +70,7 @@ struct ExperimentRecordsView: View {
                         comparisonCard("B", record: second)
                         Text("終了設定温度 B − A： " + ModelTemperature.formatted(second.finalTemperature - first.finalTemperature) + " K")
                             .font(.headline)
-                        Text("設定温度の差を比較しています。異なるステージや粒子の動きから物質の性質を判断するものではありません。")
+                        Text("設定温度の差を比較しています。絞り込み中も選択済みの記録は保持します。異なるステージや粒子の動きから物質の性質を判断するものではありません。")
                             .font(.caption)
                     }
                 }
@@ -111,7 +146,7 @@ struct ExperimentRecordsView: View {
             .alert("記録を変更できませんでした", isPresented: $showError) {
                 Button("閉じる", role: .cancel) {}
             }
-            .searchable(text: $query, prompt: "ステージ名・番号")
+            .searchable(text: $query, prompt: "ステージ名・番号・メモ")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } } }
         }
     }

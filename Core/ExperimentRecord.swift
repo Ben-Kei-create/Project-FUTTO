@@ -64,7 +64,8 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         guard !term.isEmpty else { return records }
         return records.filter {
             (stageNames[$0.stageID] ?? "").localizedStandardContains(term) ||
-                String($0.stageID + 1).localizedStandardContains(term)
+                String($0.stageID + 1).localizedStandardContains(term) ||
+                ($0.observationNote ?? "").localizedStandardContains(term)
         }
     }
 
@@ -72,6 +73,72 @@ struct ExperimentRecord: Codable, Identifiable, Equatable {
         var seen = Set<UUID>()
         return Array(records.filter { $0.isValid && seen.insert($0.id).inserted }
             .sorted { $0.date > $1.date }.prefix(100))
+    }
+}
+
+
+/// Filters refer to configured final temperatures, not material phase or measured values.
+enum HistoryTemperatureFilter: String, CaseIterable, Identifiable {
+    case all, below300, from300, from1000
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .all: "すべて"
+        case .below300: "300 K未満"
+        case .from300: "300以上・1000 K未満"
+        case .from1000: "1000 K以上"
+        }
+    }
+
+    func includes(_ temperature: Double) -> Bool {
+        switch self {
+        case .all: true
+        case .below300: temperature < 300
+        case .from300: temperature >= 300 && temperature < 1000
+        case .from1000: temperature >= 1000
+        }
+    }
+}
+
+enum HistoryDateFilter: String, CaseIterable, Identifiable {
+    case all, today, last7, last30
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .all: "すべて"
+        case .today: "今日"
+        case .last7: "過去7日間"
+        case .last30: "過去30日間"
+        }
+    }
+
+    /// Calendar days including today; ignore future-dated records in a dated filter.
+    func includes(_ date: Date, now: Date, calendar: Calendar) -> Bool {
+        let days: Int
+        switch self {
+        case .all: return true
+        case .today: days = 1
+        case .last7: days = 7
+        case .last30: days = 30
+        }
+        guard let start = calendar.date(byAdding: .day, value: 1 - days,
+                                        to: calendar.startOfDay(for: now)) else { return false }
+        return date >= start && date <= now
+    }
+}
+
+struct HistoryFilter {
+    var temperature: HistoryTemperatureFilter = .all
+    var date: HistoryDateFilter = .all
+
+    func matching(_ records: [ExperimentRecord], query: String, stageNames: [Int: String],
+                  now: Date = Date(), calendar: Calendar = .current) -> [ExperimentRecord] {
+        ExperimentRecord.matching(records, query: query, stageNames: stageNames).filter {
+            temperature.includes($0.finalTemperature) &&
+            date.includes($0.date, now: now, calendar: calendar)
+        }
     }
 }
 

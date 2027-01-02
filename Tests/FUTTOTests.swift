@@ -364,4 +364,36 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(store.highestTemp, highest)
         XCTAssertEqual(PersistenceManager(defaults: defaults).records, [second])
     }
+    func testHistoryTemperatureDateAndNoteFilters() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 10, hour: 12)))
+        func record(_ temp: Double, days: Int, note: String? = nil) -> ExperimentRecord {
+            ExperimentRecord(stageID: 0, initialTemperature: 0, finalTemperature: temp,
+                             date: calendar.date(byAdding: .day, value: days, to: now)!, observationNote: note)
+        }
+        let future = record(1200, days: 1)
+        let a = record(300, days: 0, note: "粒子の観察")
+        let b = record(1000, days: -6)
+        let c = record(299.99, days: -7)
+        let d = record(999.99, days: -29, note: "粒子")
+        let e = record(1200, days: -30)
+        let records = [future, a, b, c, d, e]
+        func matching(_ temperature: HistoryTemperatureFilter, _ date: HistoryDateFilter,
+                      _ query: String = "") -> [ExperimentRecord] {
+            HistoryFilter(temperature: temperature, date: date)
+                .matching(records, query: query, stageNames: [0: "氷"], now: now, calendar: calendar)
+        }
+        XCTAssertEqual(matching(.all, .all), records)
+        XCTAssertEqual(matching(.below300, .all), [c])
+        XCTAssertEqual(matching(.from300, .all), [a, d])
+        XCTAssertEqual(matching(.from1000, .all), [future, b, e])
+        XCTAssertEqual(matching(.all, .today), [a])
+        XCTAssertEqual(matching(.all, .last7), [a, b])
+        XCTAssertEqual(matching(.all, .last30), [a, b, c, d])
+        XCTAssertEqual(matching(.from300, .last30, "粒子"), [a, d])
+        XCTAssertEqual(matching(.all, .last7, "氷"), [a, b])
+        XCTAssertEqual(matching(.all, .last7, "不一致"), [])
+    }
+
 }

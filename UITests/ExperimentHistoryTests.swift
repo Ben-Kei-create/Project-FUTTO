@@ -63,6 +63,37 @@ final class ExperimentHistoryTests: XCTestCase {
         attachScreenshot("history-after-delete")
     }
 
+    func testHistoryFiltersAndClearDoNotDeleteRecords() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-hasSeenTutorial", "YES"]
+        app.launchEnvironment["FUTTO_UI_HISTORY_FIXTURE"] = UUID().uuidString
+        app.launch()
+        openHistory(app)
+        assertCount("2 / 2件", in: app)
+        tapVisible(app.buttons["history.filter.temperature"], in: app)
+        tapVisible(app.buttons["300以上・1000 K未満"], in: app)
+        assertCount("1 / 2件", in: app)
+        attachScreenshot("history-temperature-filter")
+        tapVisible(app.buttons["history.filter.date"], in: app)
+        tapVisible(app.buttons["過去7日間"], in: app)
+        assertCount("0 / 2件", in: app)
+        attachScreenshot("history-empty-filter")
+        tapVisible(app.buttons["history.filter.clear"], in: app)
+        assertCount("2 / 2件", in: app)
+        app.terminate()
+        app.launch()
+        openHistory(app)
+        assertCount("2 / 2件", in: app)
+    }
+
+    private func assertCount(_ expected: String, in app: XCUIApplication) {
+        let count = app.staticTexts["history.filter.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        let visible = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", expected), object: count)
+        XCTAssertEqual(XCTWaiter.wait(for: [visible], timeout: 10), .completed)
+    }
+
     private func openHistory(_ app: XCUIApplication) {
         let entry = app.buttons["map.records"]
         XCTAssertTrue(entry.waitForExistence(timeout: 20))
