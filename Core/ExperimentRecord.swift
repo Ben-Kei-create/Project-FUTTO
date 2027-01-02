@@ -142,6 +142,18 @@ struct HistoryFilter {
     }
 }
 
+/// The next normal stage must be exactly adjacent, bundled and already unlocked.
+/// No progress is granted by this lookup and practice results never qualify.
+enum StageContinuation {
+    static func nextID(after record: ExperimentRecord, saved: Bool, practice: Bool,
+                       unlockedThrough: Int, bundledIDs: Set<Int>) -> Int? {
+        guard saved, !practice, record.isValid, (0..<99).contains(record.stageID),
+              bundledIDs.contains(record.stageID) else { return nil }
+        let next = record.stageID + 1
+        return next <= unlockedThrough && bundledIDs.contains(next) ? next : nil
+    }
+}
+
 enum ModelTemperature {
     static let maximum: Float = 1.41679e32
     static let sliderMaximum: Float = 15_000

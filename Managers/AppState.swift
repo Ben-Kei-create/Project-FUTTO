@@ -71,6 +71,28 @@ final class AppState {
         }
     }
     
+    /// Display only verified locally saved results, never transient free practice.
+    var hasSavedNormalResult: Bool {
+        guard activePractice == nil, !isDebugMode, let lastRecord else { return false }
+        return records.contains(where: { $0.id == lastRecord.id })
+    }
+
+    var nextStageAfterResult: TemperatureStage? {
+        guard case .result = currentScreen, let record = lastRecord else { return nil }
+        let stages = StageDataLoader.loadStages()
+        guard let next = StageContinuation.nextID(after: record, saved: hasSavedNormalResult,
+            practice: activePractice != nil, unlockedThrough: PersistenceManager.shared.unlockedStageIndex,
+            bundledIDs: Set(stages.map(\.id))) else { return nil }
+        return stages.first(where: { $0.id == next && ModelTemperature.isValid(Double($0.temperature)) })
+    }
+
+    /// The prior experiment was already saved at finish. Starting another does not write history.
+    func startNextStage() {
+        guard let stage = nextStageAfterResult else { return }
+        activePractice = nil
+        withAnimation { currentScreen = .simulation(stage: stage) }
+    }
+
     /// マップに戻る
     func backToMap() {
         withAnimation {

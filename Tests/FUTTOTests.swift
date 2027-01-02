@@ -441,4 +441,16 @@ final class FUTTOTests: XCTestCase {
         XCTAssertEqual(matching(.all, .last7, "不一致"), [])
     }
 
+    func testStageContinuationOnlyAdjacentAndSaved() {
+        let record = ExperimentRecord(stageID: 2, initialTemperature: 2.17, finalTemperature: 2.17)
+        let ids: Set<Int> = [0, 1, 2, 3, 4, 99]
+        XCTAssertEqual(StageContinuation.nextID(after: record, saved: true, practice: false, unlockedThrough: 4, bundledIDs: ids), 3)
+        XCTAssertNil(StageContinuation.nextID(after: record, saved: false, practice: false, unlockedThrough: 4, bundledIDs: ids))
+        XCTAssertNil(StageContinuation.nextID(after: record, saved: true, practice: true, unlockedThrough: 4, bundledIDs: ids))
+        XCTAssertNil(StageContinuation.nextID(after: record, saved: true, practice: false, unlockedThrough: 2, bundledIDs: ids))
+        XCTAssertNil(StageContinuation.nextID(after: record, saved: true, practice: false, unlockedThrough: 4, bundledIDs: [2, 4]))
+        let last = ExperimentRecord(stageID: 99, initialTemperature: 300, finalTemperature: 300)
+        XCTAssertNil(StageContinuation.nextID(after: last, saved: true, practice: false, unlockedThrough: 99, bundledIDs: ids))
+    }
+
 }

@@ -93,6 +93,40 @@ final class ExperimentHistoryTests: XCTestCase {
         assertCount("2 / 2件", in: app)
     }
 
+    func testNormalResultContinuesToNextUnlockedStageAndSavesOnce() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["-hasSeenTutorial", "YES"]
+        app.launchEnvironment["FUTTO_UI_HISTORY_FIXTURE"] = UUID().uuidString
+        app.launch()
+        tapVisible(app.buttons["map.stage.2"], in: app)
+        let title = app.staticTexts["simulation.stageTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        XCTAssertTrue(title.label.contains("ステージ 3"))
+        tapVisible(app.buttons["simulation.finish"], in: app)
+        XCTAssertTrue(app.staticTexts["result.saved"].waitForExistence(timeout: 15))
+        let next = app.buttons["result.nextStage"]
+        for _ in 0..<4 {
+            if next.exists && next.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(next.isHittable)
+        attachScreenshot("normal-result-next-stage")
+        next.tap()
+        XCTAssertTrue(title.waitForExistence(timeout: 15))
+        XCTAssertTrue(title.label.contains("ステージ 4"))
+        attachScreenshot("normal-next-stage")
+        tapVisible(app.buttons["simulation.finish"], in: app)
+        XCTAssertTrue(app.staticTexts["result.saved"].waitForExistence(timeout: 15))
+        tapVisible(app.buttons["result.back"], in: app)
+        openHistory(app)
+        assertCount("4 / 4件", in: app)
+        app.terminate()
+        app.launch()
+        openHistory(app)
+        assertCount("4 / 4件", in: app)
+    }
+
     private func assertCount(_ expected: String, in app: XCUIApplication) {
         let count = app.staticTexts["history.filter.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 10))

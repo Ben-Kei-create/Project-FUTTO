@@ -170,6 +170,7 @@ struct StagePathView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(stage.name)
+                            .accessibilityIdentifier("map.stage.\(stage.id)")
                         }
                     }
                     .position(x: x, y: y)

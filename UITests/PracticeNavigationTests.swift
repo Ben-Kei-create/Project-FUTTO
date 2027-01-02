@@ -82,6 +82,8 @@ final class PracticeNavigationTests: XCTestCase {
         XCTAssertTrue(finish.waitForExistence(timeout: 15))
         finish.tap()
         XCTAssertTrue(app.staticTexts["result.practiceBanner"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["result.nextStage"].exists)
+        XCTAssertFalse(app.staticTexts["result.saved"].exists)
 
         attachScreenshot("result-" + scenario)
         let back = app.buttons["result.back"]

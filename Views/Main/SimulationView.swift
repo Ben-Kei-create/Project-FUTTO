@@ -98,6 +98,24 @@ struct SimulationView: View {
                         .foregroundStyle(.white)
                         .background(Color.black, in: RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("ステージ \(stage.id + 1)： " + stage.name)
+                                .font(.caption.bold())
+                                .accessibilityIdentifier("simulation.stageTitle")
+                            if !appState.isDebugMode {
+                                Text("実験終了で記録・次のステージを解放。到達温度は解放条件ではありません。")
+                                    .font(.caption)
+                            }
+                            if stage.temperature == 0 {
+                                Text("0 Kは古典模型で熱運動が止まる表現です。実物では量子的なゼロ点運動が残り得ます。")
+                                    .font(.caption)
+                            }
+                        }
+                        .padding(10)
+                        .foregroundStyle(.white)
+                        .background(Color.black, in: RoundedRectangle(cornerRadius: 12))
+                        .padding(.horizontal)
                     }
                     Spacer()
                     VStack(spacing: 6) {

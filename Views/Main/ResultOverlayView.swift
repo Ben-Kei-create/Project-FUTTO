@@ -23,6 +23,20 @@ struct ResultOverlayView: View {
                         .accessibilityIdentifier("result.practiceBanner")
                         .font(.headline)
                         .padding(.horizontal)
+                } else if appState.hasSavedNormalResult, let record = appState.lastRecord {
+                    VStack(spacing: 6) {
+                        HStack {
+                            Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
+                            Text("実験記録を保存しました")
+                                .accessibilityIdentifier("result.saved")
+                        }
+                        .font(.headline)
+                        Text("ステージ \(record.stageID + 1) の実験を終了しました。設定温度の高さや確認問題の正誤は解放条件ではありません。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal)
                 }
                 // 到達温度
                 Text(ModelTemperature.formatted(appState.lastReachedTemp) + " K")
@@ -81,6 +95,29 @@ struct ResultOverlayView: View {
                     .padding(.horizontal)
                 Spacer()
                 
+                if let next = appState.nextStageAfterResult {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("次の実験").font(.headline)
+                        Text(next.name).font(.title3.bold())
+                            .accessibilityIdentifier("result.nextStageName")
+                        Text("開始設定温度：" + ModelTemperature.formatted(Double(next.temperature)) + " K")
+                            .font(.caption)
+                        Text("次のステージは解放済みです。設定温度と粒子の見え方の違いを観察しましょう。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button("次のステージへ") { appState.startNextStage() }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("result.nextStage")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal)
+                } else if appState.hasSavedNormalResult, appState.lastRecord?.stageID == 99 {
+                    Text("最後のステージの実験を終了しました。")
+                        .font(.headline)
+                }
+
                 // マップへ戻るボタン
                 Button(action: {
                     appState.backToMap()
