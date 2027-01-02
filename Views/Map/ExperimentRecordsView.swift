@@ -86,7 +86,10 @@ struct ExperimentRecordsView: View {
                 Text("観察メモ：" + note)
                     .font(.caption)
             }
-            if let prediction = record.speedPrediction {
+            ForEach(record.missions ?? []) { mission in
+                        Text(mission.summary).font(.caption)
+                    }
+                    if let prediction = record.speedPrediction {
                 Text("予想：" + prediction.title + " ／ モデルの比較：約2倍")
                     .font(.caption)
             }

@@ -10,12 +10,14 @@ struct SimulationView: View {
     let stage: TemperatureStage
     @State private var showStageInfo = false
     @State private var showLesson = false
+    @State private var showMissions = false
+    @State private var missionResults: [MissionResult] = []
     @State private var showObservation = false
     @State private var observationNote = ""
     @State private var paused = false
     @State private var completedPrediction: SpeedPrediction?
 
-    private var simulationPaused: Bool { paused || showLesson || showObservation || showStageInfo || scenePhase != .active }
+    private var simulationPaused: Bool { paused || showMissions || showLesson || showObservation || showStageInfo || scenePhase != .active }
     
     /// 宇宙（シミュレーション）管理
     @State private var universe: UniverseManager
@@ -43,7 +45,7 @@ struct SimulationView: View {
                     HStack {
                         Button(action: {
                             // 実験終了（現在の温度を持ってリザルトへ）
-                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction, peakTemperature: Double(universe.peakTemperature), observationNote: observationNote)
+                            appState.finishSimulation(finalTemp: Double(universe.temperature), speedPrediction: completedPrediction, peakTemperature: Double(universe.peakTemperature), observationNote: observationNote, missions: missionResults)
                         }) {
                             HStack(spacing: 6) {
                                 Image(systemName: "flag.checkered")
@@ -67,6 +69,9 @@ struct SimulationView: View {
                     
                     Spacer()
                     
+                    Button("実験ミッション", systemImage: "flask") { showMissions = true }
+                        .buttonStyle(.borderedProminent)
+                        .padding(.horizontal)
                     HStack {
                         Button(paused ? "再開" : "一時停止", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }
                         Spacer()
@@ -111,6 +116,9 @@ struct SimulationView: View {
                 Text(stage.scientificFact + "\n温度の目安・相は条件によります。")
             }
             .onDisappear { universe.stop() }
+            .sheet(isPresented: $showMissions) {
+                ExperimentMissionView(completed: $missionResults) { universe.setTemperature($0) }
+            }
             .sheet(isPresented: $showLesson) {
                 SpeedLessonView(completedPrediction: $completedPrediction) { universe.setTemperature($0) }
             }

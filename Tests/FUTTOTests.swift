@@ -111,4 +111,23 @@ final class FUTTOTests: XCTestCase {
         XCTAssertTrue(updated.isValid)
         XCTAssertEqual(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(updated)), updated)
     }
+
+    func testExperimentMissions() throws {
+        let phase = ExperimentMission.phaseBoundary
+        XCTAssertFalse(phase.changed(at: 265))
+        XCTAssertTrue(phase.changed(at: 280))
+        XCTAssertTrue(phase.changed(at: 390))
+        let ceiling = ExperimentMission.displayCeiling
+        XCTAssertTrue(ceiling.choices.allSatisfy { !ceiling.changed(at: $0) })
+        let result = MissionResult(mission: phase, temperature: 280, predictedChange: false)
+        XCTAssertTrue(result.isValid)
+        XCTAssertFalse(result.correct)
+        let old = ExperimentRecord(stageID: 0, initialTemperature: 260, finalTemperature: 280)
+        XCTAssertNil(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(old)).missions)
+        let updated = ExperimentRecord(stageID: 0, initialTemperature: 260, finalTemperature: 280, missions: [result])
+        XCTAssertTrue(updated.isValid)
+        XCTAssertEqual(try JSONDecoder().decode(ExperimentRecord.self, from: JSONEncoder().encode(updated)), updated)
+        XCTAssertFalse(ExperimentRecord(stageID: 0, initialTemperature: 260, finalTemperature: 280, missions: [result, result]).isValid)
+        XCTAssertFalse(MissionResult(mission: phase, temperature: 300, predictedChange: true).isValid)
+    }
 }
