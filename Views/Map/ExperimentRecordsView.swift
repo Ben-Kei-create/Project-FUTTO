@@ -7,6 +7,18 @@ struct ExperimentRecordsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var filter = HistoryFilter()
+    @State private var filterPicker: FilterPicker?
+
+    private enum FilterPicker: String, Identifiable {
+        case temperature, date
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .temperature: "終了設定温度"
+            case .date: "日時"
+            }
+        }
+    }
     @State private var firstID: UUID?
     @State private var secondID: UUID?
     @State private var traceRecord: ExperimentRecord?
@@ -30,28 +42,8 @@ struct ExperimentRecordsView: View {
                         .font(.caption)
                 }
                 Section("表示する記録") {
-                    Menu {
-                        ForEach(HistoryTemperatureFilter.allCases) { option in
-                            Button { filter.temperature = option } label: {
-                                if filter.temperature == option { Label(option.title, systemImage: "checkmark") }
-                                else { Text(option.title) }
-                            }
-                        }
-                    } label: {
-                        LabeledContent("終了設定温度", value: filter.temperature.title)
-                    }
-                    .accessibilityIdentifier("history.filter.temperature")
-                    Menu {
-                        ForEach(HistoryDateFilter.allCases) { option in
-                            Button { filter.date = option } label: {
-                                if filter.date == option { Label(option.title, systemImage: "checkmark") }
-                                else { Text(option.title) }
-                            }
-                        }
-                    } label: {
-                        LabeledContent("日時", value: filter.date.title)
-                    }
-                    .accessibilityIdentifier("history.filter.date")
+                    filterRow(.temperature, value: filter.temperature.title)
+                    filterRow(.date, value: filter.date.title)
                     HStack {
                         Text("\(visibleRecords.count) / \(records.count)件")
                             .accessibilityIdentifier("history.filter.count")
@@ -115,6 +107,36 @@ struct ExperimentRecordsView: View {
                 }
             }
             .navigationTitle("実験記録")
+            .sheet(item: $filterPicker) { picker in
+                NavigationStack {
+                    List {
+                        switch picker {
+                        case .temperature:
+                            ForEach(HistoryTemperatureFilter.allCases) { option in
+                                filterOption(title: option.title, id: "history.filter.temperature." + option.rawValue,
+                                             selected: option == filter.temperature) {
+                                    filter.temperature = option
+                                }
+                            }
+                        case .date:
+                            ForEach(HistoryDateFilter.allCases) { option in
+                                filterOption(title: option.title, id: "history.filter.date." + option.rawValue,
+                                             selected: option == filter.date) {
+                                    filter.date = option
+                                }
+                            }
+                        }
+                    }
+                    .navigationTitle(picker.title)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("キャンセル") { filterPicker = nil }
+                                .accessibilityIdentifier("history.filter.cancel")
+                        }
+                    }
+                }
+            }
             .sheet(item: $traceRecord) { record in
                 if let trace = record.temperatureTrace {
                     NavigationStack {
@@ -149,6 +171,52 @@ struct ExperimentRecordsView: View {
             .searchable(text: $query, prompt: "ステージ名・番号・メモ")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { dismiss() } } }
         }
+    }
+
+    private func filterRow(_ picker: FilterPicker, value: String) -> some View {
+        Button {
+            filterPicker = picker
+        } label: {
+            HStack {
+                Text(picker.title)
+                Spacer()
+                Text(value)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(picker.title)
+        .accessibilityValue(value)
+        .accessibilityIdentifier("history.filter." + picker.rawValue)
+    }
+
+    private func filterOption(title: String, id: String, selected: Bool,
+                              action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            filterPicker = nil
+        } label: {
+            HStack {
+                Text(title)
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark")
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
     }
 
     private func isSelected(_ id: UUID) -> Bool { firstID == id || secondID == id }
